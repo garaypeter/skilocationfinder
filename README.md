@@ -20,12 +20,15 @@ Lift and piste openings aren't published as open data, so each card links to the
 
 ## Scoring (0–100)
 
-* **Snow quality, 32%**: fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, and bitter cold.
-* **Wind, 25%**: gusts between 09:00 and 16:00 at the top and the bottom station (lifts stop at roughly 70 km/h). A windy summit usually stops only the upper lifts, so the bottom counts for 65%. The whole score is trimmed by the lift hours lost.
-* **Slopes, 15%**: resorts are assumed open with groomed, machine-made pistes; plenty of natural snow scores higher. You can mark a resort *open / partly open / closed* on its card after checking its live report. That's remembered for 2 days (partly open ×0.75, closed ×0).
-* **Drive, 13%**, **altitude, 8%**, **visibility, 7%**.
+The aim is: **where can I ski the most km, on the best snow, for the drive?**
 
-Drive times can be corrected per resort in Settings.
+* **Skiable km, 45%** – each resort has its piste km and its lift *zones*, each with the summit gust (km/h, from the forecast model) above which that zone usually stops. Examples: Stuhleck's Steinbachalm ≈ 65 km/h while the main slopes keep running. At Jasná, Chopok top (A2) ≈ 60 km/h and Chopok south ≈ 65 km/h while A1 (Jasná–Priehyba) keeps going. Hour by hour from 09:00 to 16:00, the app works out which zones run and averages the km. Scored on a log scale, so 4 km ≈ 0.43, 15 km ≈ 0.75 and 40 km+ = 1.
+* **Snow quality, 33%** – fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, and bitter cold.
+* **Drive, 15%**, **visibility, 7%**.
+* **Hidden**: resorts with no natural snow (model) where it also hasn't been ≤ −3 °C for 30+ hours in the past week (no snowmaking possible), or ones you marked closed. With thin natural snow, km are trimmed by 20%.
+* You can mark a resort *open / partly open / closed* on its card after checking its live report (remembered for 2 days).
+
+Resort km, zones and wind limits live in `RES0` at the top of `app.js`. They're approximate, so adjust them as you learn how each resort really behaves.
 
 You can tune the weights in `score()` in `app.js`.
 

@@ -77,3 +77,11 @@ input[type=text]{flex:1;min-width:180px;min-height:44px;border-radius:12px;borde
 .rl .dt{width:68px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;text-align:right}
 .st{margin:10px 0 0;font-size:14px;color:var(--mute)}
 .st select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;flex:1;max-width:260px}
+.zones{display:grid;gap:4px;margin-top:10px;font-size:13px}
+.zones div{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.zones span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zones i{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.zones i b{display:block;height:100%}
+.zones em{font-style:normal;color:var(--mute);white-space:nowrap}
+details.hid{margin-top:6px}details.hid summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
+details.hid .r{margin-top:10px;opacity:.75}

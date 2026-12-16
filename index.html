@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -56,16 +56,16 @@
   <details class="how"><summary>How the score works</summary>
     <p>Forecasts come live from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, computed separately for each resort's top and bottom station altitude. The score (0–100) for the chosen day weighs:</p>
     <ul>
-      <li><b>Snow quality (32%)</b> – fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, bitter cold.</li>
-      <li><b>Wind (25%)</b> – gusts 9:00–16:00 at the top and at the bottom station. Strong wind on top usually stops only the upper lifts, so the bottom counts more. The score is trimmed by the lift hours lost to wind.</li>
-      <li><b>Slopes (15%)</b> – resorts are assumed open with machine-made, groomed pistes. Lots of natural snow adds to the score. If you check a resort's live report and it's only partly open or closed, set that on its card: it's remembered for 2 days.</li>
-      <li><b>Drive (13%)</b>, <b>altitude (8%)</b>, <b>visibility (7%)</b>.</li>
+      <li><b>Skiable km (45%)</b> – each resort's piste km, minus the lift zones the wind is likely to stop. Every resort has its zones with typical wind limits: e.g. Stuhleck's Steinbachalm stops at summit gusts around 65 km/h while the main slopes keep running; at Jasná the Chopok top lifts (A2) stop around 60 km/h while A1 keeps going. The card shows each zone and the hours it's likely closed.</li>
+      <li><b>Snow quality (33%)</b> – fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, bitter cold.</li>
+      <li><b>Drive (15%)</b> and <b>visibility (7%)</b>.</li>
     </ul>
-    <p>No free service publishes which lifts and pistes are open, so the app can't check that by itself. Use the live-report link on each card.</p>
+    <p>Resorts are <b>hidden</b> when the model shows no natural snow and it hasn't been cold enough in the last week to make snow. Resorts with little natural snow have their km trimmed, because usually not every run is open early in the season.</p>
+    <p>No free service publishes which lifts are actually open, so check the live-report link before you drive. If a resort is partly open or closed, set that on its card: it's remembered for 2 days.</p>
   </details>
   <p class="note">Drive times from Budapest and Nagypáli are typical winter door-to-door times; from other places they are estimated from distance.</p>
 </section>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

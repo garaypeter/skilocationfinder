@@ -12,29 +12,36 @@ const BASES0 = [
   { id: 'bud', name: 'Budapest', lat: 47.498, lon: 19.040 },
   { id: 'nag', name: 'Nagypáli', lat: 46.910, lon: 16.830 }
 ];
-// b = bottom station m, t = top station m (approximate)
+// b/t = bottom/top station (m), km = piste km (approx).
+// z = lift zones: n name, s share of the pistes, g summit gust (km/h, model) above which that zone usually stops.
+// Wind limits come from how these resorts typically run: exposed summit lifts stop first, the rest keeps going.
+const Z = (upper, g1, name1 = 'Upper lifts', g2 = 95, name2 = 'Lower and sheltered lifts') =>
+  [{ n: name1, s: upper, g: g1 }, { n: name2, s: 1 - upper, g: g2 }];
 const RES0 = [
-  { id: 'matra',      name: 'Mátraszentistván',            c: 'HU', lat: 47.917, lon: 19.925, b: 740,  t: 925 },
-  { id: 'donovaly',   name: 'Donovaly',                    c: 'SK', lat: 48.880, lon: 19.225, b: 913,  t: 1361 },
-  { id: 'jasna',      name: 'Jasná Nízke Tatry (Chopok)',  c: 'SK', lat: 48.955, lon: 19.587, b: 940,  t: 2004 },
-  { id: 'ruzomberok', name: 'Skipark Ružomberok',          c: 'SK', lat: 49.070, lon: 19.320, b: 600,  t: 1209 },
-  { id: 'vratna',     name: 'Vrátna Free Time Zone',       c: 'SK', lat: 49.210, lon: 19.050, b: 750,  t: 1500 },
-  { id: 'strbske',    name: 'Štrbské Pleso',               c: 'SK', lat: 49.120, lon: 20.060, b: 1320, t: 1840 },
-  { id: 'lomnica',    name: 'Tatranská Lomnica',           c: 'SK', lat: 49.170, lon: 20.280, b: 850,  t: 2190 },
-  { id: 'stuhleck',   name: 'Stuhleck (Semmering)',        c: 'AT', lat: 47.580, lon: 15.790, b: 780,  t: 1774 },
-  { id: 'monich',     name: 'Mönichkirchen–Mariensee',     c: 'AT', lat: 47.510, lon: 16.030, b: 900,  t: 1450 },
-  { id: 'maribor',    name: 'Mariborsko Pohorje',          c: 'SI', lat: 46.530, lon: 15.600, b: 325,  t: 1327 },
-  { id: 'rogla',      name: 'Rogla',                       c: 'SI', lat: 46.450, lon: 15.330, b: 1050, t: 1517 },
-  { id: 'kope',       name: 'Kope',                        c: 'SI', lat: 46.520, lon: 15.200, b: 1050, t: 1540 },
-  { id: 'weinebene',  name: 'Weinebene',                   c: 'AT', lat: 46.840, lon: 15.010, b: 1560, t: 1836 },
-  { id: 'klippitz',   name: 'Klippitztörl',                c: 'AT', lat: 46.950, lon: 14.690, b: 1460, t: 1820 },
-  { id: 'petzen',     name: 'Petzen',                      c: 'AT', lat: 46.520, lon: 14.770, b: 600,  t: 1700 },
-  { id: 'krvavec',    name: 'Krvavec',                     c: 'SI', lat: 46.300, lon: 14.530, b: 1450, t: 1971 },
-  { id: 'gerlitzen',  name: 'Gerlitzen',                   c: 'AT', lat: 46.690, lon: 13.910, b: 1000, t: 1911 },
-  { id: 'bkk',        name: 'Bad Kleinkirchheim',          c: 'AT', lat: 46.810, lon: 13.800, b: 1100, t: 2055 },
-  { id: 'turrach',    name: 'Turracher Höhe',              c: 'AT', lat: 46.910, lon: 13.880, b: 1400, t: 2205 },
-  { id: 'kgora',      name: 'Kranjska Gora',               c: 'SI', lat: 46.480, lon: 13.780, b: 800,  t: 1215 },
-  { id: 'nassfeld',   name: 'Nassfeld',                    c: 'AT', lat: 46.560, lon: 13.270, b: 610,  t: 2020 }
+  { id: 'matra',      name: 'Mátraszentistván',            c: 'HU', lat: 47.917, lon: 19.925, b: 740,  t: 925,  km: 4,   z: [{ n: 'All lifts', s: 1, g: 90 }] },
+  { id: 'donovaly',   name: 'Donovaly',                    c: 'SK', lat: 48.880, lon: 19.225, b: 913,  t: 1361, km: 11,  z: Z(.5, 75, 'Nová hoľa (top)', 95, 'Záhradište and lower slopes') },
+  { id: 'jasna',      name: 'Jasná Nízke Tatry (Chopok)',  c: 'SK', lat: 48.955, lon: 19.587, b: 940,  t: 2004, km: 49,  z: [
+      { n: 'Chopok top – Funitel / Lúčky–Chopok (A2)', s: .25, g: 60 },
+      { n: 'Chopok south – Kosodrevina–Chopok', s: .2, g: 65 },
+      { n: 'Jasná–Priehyba, Biela púť, Záhradky (A1)', s: .55, g: 100 }] },
+  { id: 'ruzomberok', name: 'Skipark Ružomberok',          c: 'SK', lat: 49.070, lon: 19.320, b: 600,  t: 1209, km: 11,  z: Z(.4, 75, 'Malinô Brdo top', 90, 'Gondola and lower slopes') },
+  { id: 'vratna',     name: 'Vrátna Free Time Zone',       c: 'SK', lat: 49.210, lon: 19.050, b: 750,  t: 1500, km: 14,  z: Z(.4, 60, 'Chleb chairlift', 90, 'Paseky and lower slopes') },
+  { id: 'strbske',    name: 'Štrbské Pleso',               c: 'SK', lat: 49.120, lon: 20.060, b: 1320, t: 1840, km: 12,  z: Z(.5, 70, 'Solisko upper') },
+  { id: 'lomnica',    name: 'Tatranská Lomnica',           c: 'SK', lat: 49.170, lon: 20.280, b: 850,  t: 2190, km: 12,  z: Z(.3, 55, 'Lomnické sedlo', 85, 'Skalnaté pleso and lower') },
+  { id: 'stuhleck',   name: 'Stuhleck (Semmering)',        c: 'AT', lat: 47.580, lon: 15.790, b: 780,  t: 1774, km: 21,  z: Z(.3, 65, 'Steinbachalm', 100, 'Main slopes and express lifts') },
+  { id: 'monich',     name: 'Mönichkirchen–Mariensee',     c: 'AT', lat: 47.510, lon: 16.030, b: 900,  t: 1450, km: 12,  z: Z(.4, 80) },
+  { id: 'maribor',    name: 'Mariborsko Pohorje',          c: 'SI', lat: 46.530, lon: 15.600, b: 325,  t: 1327, km: 41,  z: Z(.6, 80) },
+  { id: 'rogla',      name: 'Rogla',                       c: 'SI', lat: 46.450, lon: 15.330, b: 1050, t: 1517, km: 13,  z: Z(.4, 80) },
+  { id: 'kope',       name: 'Kope',                        c: 'SI', lat: 46.520, lon: 15.200, b: 1050, t: 1540, km: 13,  z: Z(.4, 80) },
+  { id: 'weinebene',  name: 'Weinebene',                   c: 'AT', lat: 46.840, lon: 15.010, b: 1560, t: 1836, km: 12,  z: Z(.4, 75) },
+  { id: 'klippitz',   name: 'Klippitztörl',                c: 'AT', lat: 46.950, lon: 14.690, b: 1460, t: 1820, km: 25,  z: Z(.4, 75) },
+  { id: 'petzen',     name: 'Petzen',                      c: 'AT', lat: 46.520, lon: 14.770, b: 600,  t: 1700, km: 25,  z: Z(.5, 70, 'Upper Petzen') },
+  { id: 'krvavec',    name: 'Krvavec',                     c: 'SI', lat: 46.300, lon: 14.530, b: 1450, t: 1971, km: 30,  z: Z(.5, 70) },
+  { id: 'gerlitzen',  name: 'Gerlitzen',                   c: 'AT', lat: 46.690, lon: 13.910, b: 1000, t: 1911, km: 46,  z: Z(.4, 70, 'Summit lifts') },
+  { id: 'bkk',        name: 'Bad Kleinkirchheim',          c: 'AT', lat: 46.810, lon: 13.800, b: 1100, t: 2055, km: 103, z: Z(.35, 70, 'Kaiserburg / summit lifts') },
+  { id: 'turrach',    name: 'Turracher Höhe',              c: 'AT', lat: 46.910, lon: 13.880, b: 1400, t: 2205, km: 42,  z: Z(.4, 70) },
+  { id: 'kgora',      name: 'Kranjska Gora',               c: 'SI', lat: 46.480, lon: 13.780, b: 800,  t: 1215, km: 20,  z: Z(.3, 80) },
+  { id: 'nassfeld',   name: 'Nassfeld',                    c: 'AT', lat: 46.560, lon: 13.270, b: 610,  t: 2020, km: 110, z: Z(.4, 70, 'Gartnerkofel / summit lifts') }
 ];
 // door-to-door driving hours (normal winter traffic, approximate)
 const DRIVE0 = {
@@ -43,12 +50,12 @@ const DRIVE0 = {
 };
 
 let bases = ls.get('bases', BASES0);
-let resorts = ls.get('resorts', RES0);
+let resorts = ls.get('resorts', RES0).map(r => { const d = RES0.find(x => x.id === r.id); return d ? { ...r, ...d } : { km: 10, z: Z(.4, 75), ...r }; });
 let skip = ls.get('skip', {});
 let baseId = ls.get('base', 'bud');
 let maxDrive = ls.get('drive2', 4);
 let dayIx = ls.get('day', 1);
-let wx = ls.get('wx', {});            // resortId -> {t, days:{date:{...}}}
+let wx = ls.get('wx2', {});           // resortId -> {t, days:{date:{...}}}
 let lastRun = ls.get('lastRun', null);
 let myDrive = ls.get('myDrive', {});   // baseId -> {resortId: hours} set by you
 let status = ls.get('status', {});     // resortId -> {v: open|partly|closed, t}
@@ -85,7 +92,7 @@ async function meteo(list, elevKey) {
     latitude: list.map(r => r.lat).join(','),
     longitude: list.map(r => r.lon).join(','),
     elevation: list.map(r => r[elevKey]).join(','),
-    hourly: HOURLY, past_days: '2', forecast_days: '4', timezone: 'Europe/Budapest', wind_speed_unit: 'kmh'
+    hourly: HOURLY, past_days: '7', forecast_days: '4', timezone: 'Europe/Budapest', wind_speed_unit: 'kmh'
   });
   let res;
   for (const wait of [0, 3000, 8000, 15000]) {
@@ -120,6 +127,9 @@ function summarise(top, bot) {
     const liftH = hrs.filter(i => (T.wind_gusts_10m[i] ?? 0) < 70 && (T.wind_speed_10m[i] ?? 0) < 50).length;
     const botH = hrs.filter(i => (B.wind_gusts_10m[i] ?? 0) < 70 && (B.wind_speed_10m[i] ?? 0) < 50).length;
     const gustBot = hrs.map(i => B.wind_gusts_10m[i]).filter(v => v != null);
+    const gustH = hrs.map(i => T.wind_gusts_10m[i] ?? null);
+    // cold enough to make snow (≈ below −3 °C) at the bottom in the previous 7 days
+    let cold = 0; for (let i = Math.max(0, i9 - 168); i < i9; i++) if ((B.temperature_2m[i] ?? 9) <= -3) cold++;
     const tTop = pick(T.temperature_2m), tBot = pick(B.temperature_2m);
     const codes = pick(T.weather_code);
     const fogH = codes.filter(c => c === 45 || c === 48).length;
@@ -133,7 +143,7 @@ function summarise(top, bot) {
     days[D] = {
       gust: gust.length ? Math.round(Math.max(...gust)) : null,
       wind: wind.length ? Math.round(wind.reduce((a, b) => a + b, 0) / wind.length) : null,
-      liftH, botH, hrs: hrs.length, gustBot: gustBot.length ? Math.round(Math.max(...gustBot)) : null,
+      liftH, botH, gustH, cold, hrs: hrs.length, gustBot: gustBot.length ? Math.round(Math.max(...gustBot)) : null,
       tMinTop: tTop.length ? Math.round(Math.min(...tTop)) : null,
       tMaxTop: tTop.length ? Math.round(Math.max(...tTop)) : null,
       tMaxBot: tBot.length ? Math.round(Math.max(...tBot)) : null,
@@ -153,18 +163,31 @@ const sky = c => c == null ? '' : c <= 1 ? 'Sunny' : c <= 3 ? 'Cloudy' : c <= 48
 /* ---------- scoring ---------- */
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 function windS(g) { if (g == null) return .6; if (g <= 35) return 1; if (g <= 60) return 1 - (g - 35) / 25 * .4; if (g <= 80) return .6 - (g - 60) / 20 * .4; return cl(.2 - (g - 80) / 20 * .2); }
-const STATUS = { open: { f: 1, label: 'You marked: open' }, partly: { f: .75, label: 'You marked: partly open' }, closed: { f: 0, label: 'You marked: closed' } };
+const STATUS = { open: { f: 1, label: 'You marked: open' }, partly: { f: .6, label: 'You marked: partly open' }, closed: { f: 0, label: 'You marked: closed' } };
 function stat(id) { const x = status[id]; return x && Date.now() - x.t < 2 * 864e5 ? x.v : null; }
+// Is there any snow to ski on? Natural snow, or it has been cold enough to make snow.
+function noSnow(r, d) {
+  if (!d || stat(r.id) === 'open' || stat(r.id) === 'partly') return false;
+  return (d.depthTop ?? 0) < 5 && (d.depthBot ?? 0) < 5 && (d.cold ?? 99) < 30;
+}
+// Share of each zone open, hour by hour, from the summit gusts.
+function zonesOpen(r, d) {
+  const g = d.gustH || [];
+  return r.z.map(z => {
+    const okH = g.length ? g.filter(v => v == null || v < z.g).length : d.hrs;
+    const shut = g.map((v, i) => v != null && v >= z.g ? SKI_H[i] : null).filter(v => v != null);
+    return { ...z, share: g.length ? okH / g.length : 1, shut };
+  });
+}
 function score(r, d) {
   if (!d) return null;
   const st = stat(r.id);
-  // Pistes are machine-made in season: assume groomed runs unless you mark otherwise.
-  // Natural snow only adds on top (off-piste, more open runs, better base).
-  const natCm = (d.depthTop ?? 0) * .6 + (d.depthBot ?? 0) * .4;
-  const depth = Math.max(st === 'open' ? .8 : .6, cl(natCm / 60));
-  const top = d.hrs ? (d.liftH ?? d.hrs) / d.hrs : .8, bot = d.hrs ? (d.botH ?? d.hrs) / d.hrs : .9;
-  const liftShare = .35 * top + .65 * bot;   // lower lifts usually keep running when the summit is windy
-  const wind = liftShare * .7 + windS(d.gust) * .3;
+  const zs = zonesOpen(r, d);
+  const avail = zs.reduce((a, z) => a + z.s * z.share, 0);          // average share of the pistes running 9–16
+  let km = r.km * avail * (st ? STATUS[st].f : 1);
+  const thin = (d.depthTop ?? 0) < 15 && (d.depthBot ?? 0) < 15;
+  if (thin && !st) km *= .8;                                       // early season: usually not every run is open
+  const size = cl(Math.log(1 + km) / Math.log(41));                // 4 km ≈ .43, 15 km ≈ .75, 40 km ≈ 1
   let q = .75;
   q -= Math.min(.6, d.rain * .15);
   if (d.tMaxBot != null && d.tMaxBot > 3) q -= Math.min(.45, (d.tMaxBot - 3) * .08);
@@ -173,22 +196,25 @@ function score(r, d) {
   if (d.icy) q -= .2;
   const fresh = d.snow24 + .5 * Math.max(0, d.snow48 - d.snow24);
   q += Math.min(.3, fresh * .02);
+  if ((d.depthTop ?? 0) >= 40) q += .05;
   q = cl(q);
-  const alt = cl((r.t - 900) / 1200) * .7 + cl((r.t - r.b) / 1000) * .3;
   const vis = cl(1 - d.cloud / 100 * .5 - d.fogH / 8 * .4);
-  const dr = cl(1 - (r.dh - 1.5) / 3.5);
-  let s = 100 * (.15 * depth + .25 * wind + .32 * q + .08 * alt + .07 * vis + .13 * dr) * (.75 + .25 * liftShare);
-  if (st) s *= STATUS[st].f;
-  return { s: Math.round(s), depth, wind, q, fresh, top, bot, st };
+  const dr = cl(1 - (r.dh - 1) / 4.5);
+  let s = 100 * (.45 * size + .33 * q + .07 * vis + .15 * dr);
+  if (st === 'closed' || noSnow(r, d)) s = 0;
+  return { s: Math.round(s), km: Math.round(km), avail, zs, q, fresh, st, thin };
 }
 function reasons(r, d, x) {
   const good = [], bad = [];
   if (x.st) (x.st === 'open' ? good : bad).push(STATUS[x.st].label);
-  if (d.gust != null) {
-    if (x.bot < .6) bad.push(`windy even low down (gusts ${d.gustBot ?? '?'} km/h) – many lifts may stop`);
-    else if (x.top < 1) bad.push(`top lifts may stop ${Math.round((1 - x.top) * d.hrs)} of ${d.hrs} h (gusts ${d.gust} km/h) – lower slopes fine`);
-    else good.push(d.gust <= 40 ? `calm (gusts ${d.gust} km/h)` : `gusts ${d.gust} km/h – lifts should run`);
-  }
+  const shut = x.zs.filter(z => z.share < 1);
+  if (shut.length) {
+    for (const z of shut) {
+      const h = z.shut, span = h.length >= 8 ? 'all day' : `${h[0]}:00–${h[h.length - 1] + 1}:00`;
+      bad.push(`${z.n} likely closed ${span} (gusts ${d.gust} km/h)`);
+    }
+  } else if (d.gust != null) good.push(d.gust <= 40 ? `calm (gusts ${d.gust} km/h)` : `gusts ${d.gust} km/h – all lifts should run`);
+  if (r.km < 8) bad.push(`small area (${r.km} km) – fine for a 1–2 h session, not a full day`);
   if (x.fresh >= 5) good.push(`~${Math.round(x.fresh)} cm fresh snow`);
   if (d.rain > 1) bad.push(`rain ${d.rain} mm`);
   if (d.icy) bad.push('likely icy after thaw');
@@ -196,6 +222,7 @@ function reasons(r, d, x) {
   else if (d.tMaxTop != null) good.push(`${d.tMinTop}…${d.tMaxTop}° on top`);
   if (d.tMinTop != null && d.tMinTop < -15) bad.push('very cold');
   if (d.depthTop >= 30) good.push(`good natural snow (${d.depthTop} cm on top)`);
+  else if (x.thin) bad.push('little natural snow – machine-made runs only');
   if (d.fogH >= 4) bad.push('fog on top');
   else if (d.cloud < 35) good.push('sunny');
   return { good, bad };
@@ -220,28 +247,30 @@ function rows() {
   return inRange().filter(r => !skip[r.id]).map(r => {
     const w = wx[r.id], d = w?.days?.[want];
     const all = ds.map(D => w?.days?.[D] ? score(r, w.days[D]) : null);
-    return { r, d, x: d ? score(r, d) : null, all };
+    return { r, d, x: d ? score(r, d) : null, all, hide: d ? noSnow(r, d) || stat(r.id) === 'closed' : false };
   }).sort((a, b) => (b.x?.s ?? -1) - (a.x?.s ?? -1));
 }
 function renderList() {
   const rs = rows();
   if (!rs.length) { $('#list').innerHTML = '<p class="empty">No resorts within your drive limit. Raise it in Settings below.</p>'; renderPick(null, []); return; }
-  $('#list').innerHTML = rs.map(card).join('');
-  renderPick(rs[0].x ? rs[0] : null, rs);
+  const shown = rs.filter(o => !o.hide), hidden = rs.filter(o => o.hide);
+  $('#list').innerHTML = shown.map(card).join('') + (hidden.length ? `<details class="hid"><summary>Hidden: no snow or closed – ${hidden.map(o => esc(o.r.name)).join(', ')}</summary><p class="note">No natural snow in the model and it hasn't been cold enough to make snow (or you marked it closed). If you know it's open, mark it open on its card.</p>${hidden.map((o, i) => card(o, shown.length + i)).join('')}</details>` : '');
+  renderPick(shown[0]?.x ? shown[0] : null, shown);
 }
 function card(o, i) {
   const { r, d, x, all } = o;
-  const head = `<div class="rh"><div class="rk">${x ? i + 1 : '·'}</div><div class="rn"><h3>${esc(r.name)}</h3><small>${fmtH(r.dh)} drive · ${r.b}–${r.t} m</small></div>${x ? `<div class="sc" style="color:${col(x.s)}">${x.s}</div>` : ''}</div>`;
+  const head = `<div class="rh"><div class="rk">${x ? i + 1 : '·'}</div><div class="rn"><h3>${esc(r.name)}</h3><small>${fmtH(r.dh)} drive · ${x ? `~${x.km} of ${r.km} km skiable` : `${r.km} km`} · ${r.b}–${r.t} m</small></div>${x ? `<div class="sc" style="color:${col(x.s)}">${x.s}</div>` : ''}</div>`;
   const report = `https://www.google.com/search?q=${encodeURIComponent(r.name + ' snow report lifts open')}`;
   if (!x) return `<article class="r">${head}<p class="note">${busy ? 'Loading…' : 'No forecast yet – tap Update.'}</p></article>`;
   const { good, bad } = reasons(r, d, x);
   const ds = dates();
   const trend = all.map((s, j) => `<div class="${j === dayIx ? 'on' : ''}">${esc(shortDay(ds[j], j))}<b style="color:${s ? col(s.s) : 'inherit'}">${s ? s.s : '–'}</b></div>`).join('');
   const w = wx[r.id], t = v => v == null ? '–' : esc(v);
-  const tbl = `<div class="scroll"><table><thead><tr><th>Day</th><th>Top °C</th><th>Bottom max</th><th>Gusts</th><th>Lift hrs</th><th>New snow 24h</th><th>Rain</th><th>Sky</th><th>Snow top</th></tr></thead><tbody>${ds.map((dd, j) => { const z = w.days[ymd(dd)]; return z ? `<tr><td>${esc(shortDay(dd, j))}</td><td>${t(z.tMinTop)} / ${t(z.tMaxTop)}</td><td>${t(z.tMaxBot)}</td><td>${t(z.gust)}</td><td>${z.liftH}/${z.hrs}</td><td>${t(z.snow24)} cm</td><td>${t(z.rain)}</td><td>${esc(sky(z.code))}</td><td>${t(z.depthTop)} cm</td></tr>` : ''; }).join('')}</tbody></table></div>`;
+  const tbl = `<div class="scroll"><table><thead><tr><th>Day</th><th>Top °C</th><th>Bottom max</th><th>Gusts top</th><th>Skiable km</th><th>New snow 24h</th><th>Rain</th><th>Sky</th><th>Snow top</th></tr></thead><tbody>${ds.map((dd, j) => { const z = w.days[ymd(dd)]; return z ? `<tr><td>${esc(shortDay(dd, j))}</td><td>${t(z.tMinTop)} / ${t(z.tMaxTop)}</td><td>${t(z.tMaxBot)}</td><td>${t(z.gust)}</td><td>${(() => { const y = score(r, z); return y ? y.km : '–'; })()}</td><td>${t(z.snow24)} cm</td><td>${t(z.rain)}</td><td>${esc(sky(z.code))}</td><td>${t(z.depthTop)} cm</td></tr>` : ''; }).join('')}</tbody></table></div>`;
   return `<article class="r">${head}
   <div class="sbar"><i style="width:${x.s}%;background:${col(x.s)}"></i></div>
   <div class="chips">${bad.map(s => `<span class="chip b">${esc(s)}</span>`).join('')}${good.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+  <div class="zones">${x.zs.map(z => `<div><span>${esc(z.n)}</span><i><b style="width:${Math.round(z.share * 100)}%;background:${z.share >= .99 ? 'var(--good)' : z.share > 0 ? 'var(--warn)' : 'var(--bad)'}"></b></i><em>${z.share >= .99 ? 'open' : z.share > 0 ? 'part of day' : 'closed'} · ${Math.round(z.s * r.km)} km</em></div>`).join('')}</div>
   <div class="trend" aria-label="Score by day">${trend}</div>
   <details class="more"><summary>Forecast details</summary>${tbl}
   <p class="note">Freezing level ${d.fz != null ? esc(d.fz) + ' m' : '–'}. Snow depth is the model's natural snow, not the piste.</p></details>
@@ -262,7 +291,7 @@ function renderPick(o, rs) {
   const ds = dates();
   const tip = bestDay && bestDay.j !== dayIx && bestDay.s - o.x.s >= 8 ? ` · ${esc(dayName(ds[bestDay.j], bestDay.j))} looks better there (${bestDay.s})` : '';
   $('#pick').innerHTML = `<div class="lbl">Best bet ${esc(dn)} from ${esc(base().name)}</div><div class="big">${esc(o.r.name)}</div>
-  <div class="why"><span class="score">${o.x.s}<small>/100</small></span>${esc(fmtH(o.r.dh))} drive · ${esc([...good, ...bad].slice(0, 3).join(' · '))}</div>
+  <div class="why"><span class="score">${o.x.s}<small>/100</small></span>~${o.x.km} km skiable · ${esc(fmtH(o.r.dh))} drive · ${esc([...bad, ...good].slice(0, 2).join(' · '))}</div>
   <div class="alt">${second ? `Runner-up: ${esc(second.r.name)} (${second.x.s})` : ''}${tip}</div>`;
 }
 function renderStamp() {
@@ -282,7 +311,7 @@ async function update() {
     const tops = await meteo(list, 't');
     const bots = await meteo(list, 'b');
     list.forEach((r, i) => { if (tops[i]?.hourly && bots[i]?.hourly) wx[r.id] = { t: Date.now(), days: summarise(tops[i], bots[i]) }; });
-    ls.set('wx', wx);
+    ls.set('wx2', wx);
     lastRun = Date.now(); ls.set('lastRun', lastRun);
   } catch (e) {
     $('#msg').textContent = (navigator.onLine === false ? 'You seem to be offline. ' : '') + (e.message || 'Update failed.') + (lastRun ? ' Showing the last results.' : '');
@@ -345,7 +374,7 @@ $('#resfound').addEventListener('click', e => {
   $('#resfound').innerHTML = `<div class="row"><label>Bottom m <input type="text" inputmode="numeric" id="nb" value="${b}" style="max-width:110px"></label><label>Top m <input type="text" inputmode="numeric" id="nt" value="${b + 500}" style="max-width:110px"></label><button class="btn2" type="button" id="saveres">Add ${esc(g.name)}</button></div>`;
   $('#saveres').onclick = () => {
     const nb = parseInt($('#nb').value, 10) || b, nt = parseInt($('#nt').value, 10) || b + 500;
-    resorts.push({ id: 'r' + Date.now(), name: $('#newres').value.trim() || g.name, c: g.country_code || '', lat: g.latitude, lon: g.longitude, b: Math.min(nb, nt), t: Math.max(nb, nt) });
+    resorts.push({ id: 'r' + Date.now(), name: $('#newres').value.trim() || g.name, c: g.country_code || '', lat: g.latitude, lon: g.longitude, b: Math.min(nb, nt), t: Math.max(nb, nt), km: 10, z: Z(.4, 75) });
     ls.set('resorts', resorts); $('#newres').value = ''; $('#resfound').innerHTML = '';
     renderSettings(); renderList();
   };
