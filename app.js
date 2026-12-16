@@ -88,8 +88,13 @@ async function meteo(list, elevKey) {
     if (wait) { $('#go').textContent = 'Busy – retrying…'; await new Promise(r => setTimeout(r, wait)); }
     res = await fetch('https://api.open-meteo.com/v1/forecast?' + q);
     if (res.status !== 429 && res.status < 500) break;
+    if (res.status === 429) { const why = await res.clone().json().catch(() => ({})); if (/daily/i.test(why.reason || '')) break; }
   }
-  if (!res.ok) throw new Error(res.status === 429 ? 'The forecast service is busy right now – try again in a minute.' : 'Forecast service answered ' + res.status);
+  if (!res.ok) {
+    let why = ''; try { why = (await res.json()).reason || ''; } catch (e) {}
+    if (/daily/i.test(why)) throw new Error('The free forecast service has hit its daily limit for this network. Try again later or from mobile data.');
+    throw new Error(res.status === 429 ? 'The forecast service is busy right now – try again in a minute.' : 'Forecast service: ' + (why || 'error ' + res.status));
+  }
   const j = await res.json();
   return Array.isArray(j) ? j : [j];
 }
