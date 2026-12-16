@@ -1,0 +1,528 @@
+{
+ "at": "2026-12-16T16:07:35.629Z",
+ "intermaps": {
+  "stuhleck": {
+   "status": 200,
+   "len": 48520,
+   "n": {
+    "lifts": 12,
+    "slopes": 21,
+    "open": 5,
+    "names": [
+     "[A] Stuhleckbahn",
+     "[B] Promibahn",
+     "[E] Nachtpiste (17:30 - 20:30 Uhr)",
+     "[F] Schieferwiese I+II"
+    ]
+   },
+   "cors": "*"
+  },
+  "moenichkirchen": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "moenichkirchen_mariensee": {
+   "status": 200,
+   "len": 23099,
+   "n": {
+    "lifts": 7,
+    "slopes": 10,
+    "open": 7,
+    "names": [
+     "II Teller-Schlepplift",
+     "IV Panoramabahn",
+     "III Schwaigbahn",
+     "I Sonnenbahn"
+    ]
+   },
+   "cors": "*"
+  },
+  "mariensee": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "gerlitzen": {
+   "status": 200,
+   "len": 54316,
+   "n": {
+    "lifts": 21,
+    "slopes": 39,
+    "open": 18,
+    "names": [
+     "A Kanzelbahn I",
+     "B 10er Kanzelbahn II",
+     "Klösterlebahn I",
+     "Klösterlebahn II"
+    ]
+   },
+   "cors": "*"
+  },
+  "nassfeld": {
+   "status": 200,
+   "len": 72490,
+   "n": {
+    "lifts": 31,
+    "slopes": 52,
+    "open": 24,
+    "names": [
+     "32. Millennium-Express Sektion I",
+     "33. Millennium-Express Sektion II",
+     "34. Millennium-Express Sektion III",
+     "22. Trogkofelbahn"
+    ]
+   },
+   "cors": "*"
+  },
+  "bad_kleinkirchheim": {
+   "status": 200,
+   "len": 69581,
+   "n": {
+    "lifts": 23,
+    "slopes": 37,
+    "open": 11,
+    "names": [
+     "14 Priedröflift",
+     "18 Höhenlift",
+     "22 Biosphärenparkbahn Brunnach",
+     "24 Skischullift I St. Oswald"
+    ]
+   },
+   "cors": "*"
+  },
+  "badkleinkirchheim": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "turracher_hoehe": {
+   "status": 200,
+   "len": 51343,
+   "n": {
+    "lifts": 16,
+    "slopes": 40,
+    "open": 13,
+    "names": [
+     "Sonnenbahn",
+     "Weitentallift",
+     "Übungswiesenlift",
+     "Engländerlift"
+    ]
+   },
+   "cors": "*"
+  },
+  "turracherhoehe": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "turrach": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "petzen": {
+   "status": 200,
+   "len": 23291,
+   "n": {
+    "lifts": 6,
+    "slopes": 22,
+    "open": 0,
+    "names": [
+     "6er EUB Petzen",
+     "Übungslift",
+     "Stollenlift",
+     "Siebenhüttenlift"
+    ]
+   },
+   "cors": "*"
+  },
+  "klippitztoerl": {
+   "status": 200,
+   "len": 19970,
+   "n": {
+    "lifts": 6,
+    "slopes": 13,
+    "open": 3,
+    "names": [
+     "4er Bärenwald",
+     "2er Hochegger",
+     "Kuhgraben I",
+     "Kuhgraben II"
+    ]
+   },
+   "cors": "*"
+  },
+  "klippitzthoerl": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "weinebene": {
+   "status": 200,
+   "len": 12430,
+   "n": {
+    "lifts": 8,
+    "slopes": 9,
+    "open": 7,
+    "names": [
+     "Zauberteppich",
+     "Weinofenlift 1",
+     "Weinofenlift 2",
+     "Göslerlift"
+    ]
+   },
+   "cors": "*"
+  },
+  "krvavec": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "kope": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "rogla": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "kranjska_gora": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "kranjskagora": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "mariborsko_pohorje": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "maribor": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "pohorje": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "jasna": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "jasna_chopok": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "donovaly": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "park_snow_donovaly": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "vratna": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "strbske_pleso": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "tatranska_lomnica": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "skipark_ruzomberok": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "ruzomberok": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "matra": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "matraszentistvan": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "semmering": {
+   "status": 200,
+   "len": 18466,
+   "n": {
+    "lifts": 3,
+    "slopes": 15,
+    "open": 0,
+    "names": [
+     "B Sportbahn Blauer Blitz",
+     "C Happy Lift",
+     "A Kabinenbahn"
+    ]
+   },
+   "cors": "*"
+  },
+  "zauberberg": {
+   "status": 200,
+   "len": 0,
+   "n": null,
+   "cors": "*"
+  },
+  "hochkar": {
+   "status": 200,
+   "len": 27691,
+   "n": {
+    "lifts": 8,
+    "slopes": 27,
+    "open": 7,
+    "names": [
+     "I Hochkar Vorgipfel",
+     "II Häsing",
+     "IV Leckerplan",
+     "V Draxlerloch"
+    ]
+   },
+   "cors": "*"
+  }
+ },
+ "pages": {
+  "https://www.skiresort.info/ski-resort/jasna-nizke-tatry-chopok/snow-report/": {
+   "status": 200,
+   "url": "https://www.skiresort.com/en/ski-resort/jasna-nizke-tatry-chopok/snow-report/",
+   "len": 212270,
+   "title": "Snow report Jasná Nízke Tatry – Chopok",
+   "hits": [
+    "open slopes, open lifts/cable cars, snow situation, snow line, new snow",
+    "open slopes, open lifts, open cable cars, snow situation, snow line, ne",
+    "liftsopen\":\"open lifts\\/cable cars\",\"liftstot\":\"total\",\"",
+    "open slopes\",\"slopetot\":\"total\",\"open\":\"\",\"valleyrunstatus\":\"\",\"dateFor",
+    "Open slopes",
+    "lifts/\">Open ski lifts"
+   ],
+   "apis": [
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/",
+    "https://www.skiresort.com/en/ski-resorts/slovakia/sorted/number-lifts/",
+    "https://www.skiresort.com/en/best-ski-resorts/slovakia/sorted/lifts/",
+    "https://www.skiresort.com/en/snow-reports/slovakia/sorted/open-lifts/",
+    "https://www.skiresort.com/en/ski-lifts/planned/slovakia/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/season/2025-2026/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/season/2024-2025/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/season/2023-2024/"
+   ]
+  },
+  "https://www.skiresort.info/ski-resort/stuhleck-spital-am-semmering/snow-report/": {
+   "status": 200,
+   "url": "https://www.skiresort.com/en/ski-resort/stuhleck-spital-am-semmering/snow-report/",
+   "len": 180306,
+   "title": "Snow report Stuhleck – Spital am Semmering",
+   "hits": [
+    "open slopes, open lifts/cable cars, snow situation, snow line, new snow",
+    "open slopes, open lifts, open cable cars, snow situation, snow line, ne",
+    "liftsopen\":\"open lifts\\/cable cars\",\"liftstot\":\"total\",\"",
+    "open slopes\",\"slopetot\":\"total\",\"open\":\"\",\"valleyrunstatus\":\"\",\"dateFor",
+    "Open slopes",
+    "lifts/\">Open ski lifts"
+   ],
+   "apis": [
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/austria/",
+    "https://www.skiresort.com/en/ski-resorts/austria/sorted/number-lifts/",
+    "https://www.skiresort.com/en/best-ski-resorts/austria/sorted/lifts/",
+    "https://www.skiresort.com/en/snow-reports/austria/sorted/open-lifts/",
+    "https://www.skiresort.com/en/ski-lifts/planned/austria/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/austria/season/2025-2026/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/austria/season/2024-2025/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/austria/season/2023-2024/"
+   ]
+  },
+  "https://www.skiresort.info/ski-resort/donovaly-park-snow/snow-report/": {
+   "status": 200,
+   "url": "https://www.skiresort.com/en/ski-resort/donovaly-park-snow/snow-report/",
+   "len": 171900,
+   "title": "Snow report Donovaly (Park Snow)",
+   "hits": [
+    "open slopes, open lifts/cable cars, snow situation, snow line, new snow",
+    "open slopes, open lifts, open cable cars, snow situation, snow line, ne",
+    "liftsopen\":\"open lifts\\/cable cars\",\"liftstot\":\"total\",\"",
+    "open slopes\",\"slopetot\":\"total\",\"open\":\"\",\"valleyrunstatus\":\"\",\"dateFor",
+    "Open slopes",
+    "lifts/\">Open ski lifts"
+   ],
+   "apis": [
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/",
+    "https://www.skiresort.com/en/ski-resorts/slovakia/sorted/number-lifts/",
+    "https://www.skiresort.com/en/best-ski-resorts/slovakia/sorted/lifts/",
+    "https://www.skiresort.com/en/snow-reports/slovakia/sorted/open-lifts/",
+    "https://www.skiresort.com/en/ski-lifts/planned/slovakia/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/season/2025-2026/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/season/2024-2025/",
+    "https://www.skiresort.com/en/ski-lifts/new-ski-lifts/slovakia/season/2023-2024/"
+   ]
+  },
+  "https://www.bergfex.com/jasna/schneebericht/": {
+   "status": 403,
+   "url": "https://www.bergfex.com/jasna/schneebericht/",
+   "len": 5469,
+   "title": "Just a moment...",
+   "hits": [],
+   "apis": []
+  },
+  "https://www.bergfex.com/stuhleck/schneebericht/": {
+   "status": 403,
+   "url": "https://www.bergfex.com/stuhleck/schneebericht/",
+   "len": 5480,
+   "title": "Just a moment...",
+   "hits": [],
+   "apis": []
+  },
+  "https://www.bergfex.com/donovaly/schneebericht/": {
+   "status": 403,
+   "url": "https://www.bergfex.com/donovaly/schneebericht/",
+   "len": 5480,
+   "title": "Just a moment...",
+   "hits": [],
+   "apis": []
+  },
+  "https://www.jasna.sk/en/": {
+   "status": 200,
+   "url": "https://www.jasna.sk/en/",
+   "len": 135306,
+   "title": "Jasná",
+   "hits": [],
+   "apis": []
+  },
+  "https://www.jasna.sk/en/snow-report/": {
+   "status": 404,
+   "url": "https://www.jasna.sk/en/snow-report/",
+   "len": 115065,
+   "title": "404",
+   "hits": [],
+   "apis": []
+  },
+  "https://www.parksnow.sk/en/donovaly/": {
+   "status": 404,
+   "url": "https://www.parksnow.sk/en/404/",
+   "len": 19558,
+   "title": "404  |  PARK SNOW Donovaly",
+   "hits": [],
+   "apis": [
+    "https://www.google.com/recaptcha/api.js?render=6LfZeS8sAAAAAI5ZRnh05ppQquss9mLnJ7pYBJKs"
+   ]
+  },
+  "https://www.vratna.sk/en/": {
+   "status": 200,
+   "url": "https://vratna.sk/en/",
+   "len": 93154,
+   "title": "Vrátna in winter - Vratna",
+   "hits": [
+    "lift and slope will also be open.",
+    "otvorenie popupu\n        document.querySelectorAll('.open-popup').f"
+   ],
+   "apis": [
+    "https://vratna.sk/en/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fvratna.sk%2Fen%2F",
+    "https://vratna.sk/en/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fvratna.sk%2Fen%2F&#038;format=xml",
+    "https://api.w.org/",
+    "https://vratna.sk/en/wp-json/",
+    "https://vratna.sk/en/wp-json/wp/v2/pages/3936"
+   ]
+  },
+  "https://www.skipark.sk/en/": {
+   "status": 200,
+   "url": "https://skipark.sk/en/",
+   "len": 96985,
+   "title": "Malinô Brdo - Ski &amp; Bike Park Ružomberok",
+   "hits": [],
+   "apis": [
+    "https://fonts.googleapis.com/css?family=Titillium+Web:400,600,700&display=swap&subset=latin-ext",
+    "https://fonts.googleapis.com/css?family=Roboto:300,400,600,700&display=swap&subset=latin-ext",
+    "https://skipark.sk/en/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fskipark.sk%2Fen%2F",
+    "https://skipark.sk/en/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fskipark.sk%2Fen%2F&#038;format=xml",
+    "https://api.w.org/",
+    "https://skipark.sk/en/wp-json/",
+    "https://skipark.sk/en/wp-json/wp/v2/pages/6635",
+    "https://skipark.sk/en/wp-json/tribe/events/v1/"
+   ]
+  },
+  "https://www.vt.sk/en/": {
+   "status": 200,
+   "url": "https://www.vt.sk/en/",
+   "len": 109992,
+   "title": "High Tatras",
+   "hits": [],
+   "apis": []
+  },
+  "https://www.onthesnow.com/slovakia/jasna-low-tatras/skireport": {
+   "status": 404,
+   "url": "https://www.onthesnow.com/slovakia/jasna-low-tatras/skireport",
+   "len": 46884,
+   "title": "Page Not Found - OnTheSnow",
+   "hits": [],
+   "apis": [
+    "https://fonts.googleapis.com",
+    "https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;600;700;900&amp;family=Poppins:wght@100;300;400;500;600;700;900&amp;display=swap",
+    "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&amp;display=swap",
+    "https://fonts.googleapis.com\\",
+    "https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;600;700;900\\u0026family=Poppins:wght@100;300;400;500;600;700;900\\u0026display=swap\\",
+    "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800\\u0026display=swap\\"
+   ]
+  },
+  "https://www.snow-forecast.com/resorts/Jasna/6day/mid": {
+   "status": 404,
+   "url": "https://www.snow-forecast.com/resorts/Jasna/6day/mid",
+   "len": 1084,
+   "title": "The page you were looking for doesn't exist (404)",
+   "hits": [],
+   "apis": []
+  },
+  "https://api.liftie.info/api/meta": {
+   "err": "TypeError: fetch failed"
+  }
+ }
+}
