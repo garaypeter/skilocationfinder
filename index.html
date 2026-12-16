@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Where to ski</title>
+<meta name="description" content="Live ski day planner: ranks nearby ski resorts by snow, wind, temperature, rain and drive time for the next days.">
+<meta name="theme-color" content="#0b2236">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ski where">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <h1>Where to ski</h1>
+      <select id="base" aria-label="Where you are starting from"></select>
+    </div>
+    <div class="pick" id="pick">
+      <div class="lbl">Tap Update for a live recommendation</div>
+      <div class="big">—</div>
+      <div class="why">Pulls the live mountain forecast and snow model for every resort within your drive limit and ranks them.</div>
+    </div>
+    <div class="ctl">
+      <button id="go" type="button">Update – tell me where to go</button>
+      <div class="stamp" id="stamp" aria-live="polite"></div>
+    </div>
+  </div>
+  <svg class="mtn" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 L0 60 L60 30 L95 52 L150 8 L205 55 L240 36 L300 70 L345 40 L400 62 L400 90Z" fill="var(--bg)"/><path d="M150 8 L136 21 L146 19 L152 26 L160 18 L168 22Z M60 30 L50 36 L62 35 L70 40Z M345 40 L336 46 L348 46Z" fill="#f4f9fd" opacity=".9"/></svg>
+</header>
+
+<main class="wrap">
+  <div class="days" id="days" role="group" aria-label="Day to compare"></div>
+  <p class="err" id="msg" role="alert"></p>
+  <div class="list" id="list"><p class="empty">No results yet. Tap Update.</p></div>
+</main>
+
+<section class="set wrap" aria-labelledby="sh">
+  <h2 id="sh">Settings</h2>
+  <div class="row"><label for="drive">Max drive</label><input type="range" id="drive" min="1" max="5" step="0.25"><b id="drivev"></b></div>
+  <div class="row"><button class="btn2" id="gps" type="button">Use my current location</button></div>
+  <div class="row"><input type="text" id="newbase" placeholder="Staying somewhere else? Town name" aria-label="Town name"><button class="btn2" id="addbase" type="button">Add place</button></div>
+  <div class="row"><input type="text" id="newres" placeholder="Add a resort, e.g. Kubínska hoľa" aria-label="Resort name"><button class="btn2" id="addres" type="button">Find resort</button></div>
+  <div id="resfound"></div>
+  <p class="note">Resorts within your drive limit from <b id="bname"></b>. Untick any you never want checked.</p>
+  <div class="rl" id="rl"></div>
+  <details class="how"><summary>How the score works</summary>
+    <p>Forecasts come live from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, computed separately for each resort's top and bottom station altitude. The score (0–100) for the chosen day weighs:</p>
+    <ul>
+      <li><b>Wind (27%)</b> – gusts at the top during ski hours (9:00–16:00). Above ~60 km/h chairlifts and gondolas often stop. "Lift-friendly hours" counts the ski hours below that, and the whole score is scaled down by the hours lost to wind.</li>
+      <li><b>Snow quality (30%)</b> – fresh snow in the last 24–48 h, rain, soft snow when the bottom is above +3 °C, icy refreeze after rain or thaw, bitter cold below −15 °C.</li>
+      <li><b>Snow depth (18%)</b> – modelled natural snow at the top and bottom. It ignores artificial snow, so resorts that rely on snowmaking can look worse than they are.</li>
+      <li><b>Altitude (8%)</b> – higher, bigger mountains hold snow better.</li>
+      <li><b>Visibility (7%)</b> – cloud and fog at the top.</li>
+      <li><b>Drive (10%)</b> – full marks up to 1.5 h, nothing at 5 h.</li>
+    </ul>
+    <p>Lift and piste openings aren't available as open data, so check the resort's live report (the link on each card) before you drive.</p>
+  </details>
+  <p class="note">Drive times come from OpenStreetMap routing when it answers, otherwise from a straight-line estimate.</p>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
