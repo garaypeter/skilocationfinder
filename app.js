@@ -36,10 +36,10 @@ const RES0 = [
   { id: 'kgora',      name: 'Kranjska Gora',               c: 'SI', lat: 46.480, lon: 13.780, b: 800,  t: 1215 },
   { id: 'nassfeld',   name: 'Nassfeld',                    c: 'AT', lat: 46.560, lon: 13.270, b: 610,  t: 2020 }
 ];
-// rough door-to-door hours, used until live routing answers
+// door-to-door driving hours (normal winter traffic, approximate)
 const DRIVE0 = {
-  bud: { matra: 1.4, donovaly: 2.75, jasna: 3.25, ruzomberok: 3.25, vratna: 3.75, strbske: 4, lomnica: 4.25, stuhleck: 2.75, monich: 2.6, maribor: 3.5, rogla: 3.8 },
-  nag: { maribor: 2, rogla: 2.4, kope: 2.6, weinebene: 2.4, stuhleck: 2.6, monich: 2.2, klippitz: 3, petzen: 2.9, krvavec: 3.4, gerlitzen: 3.5, bkk: 3.6, turrach: 3.7, kgora: 3.9, nassfeld: 4.2, jasna: 5, matra: 3.3 }
+  bud: { matra: 1.4, monich: 2.6, donovaly: 2.75, stuhleck: 2.75, jasna: 3.25, ruzomberok: 3.25, maribor: 3.5, vratna: 3.75, rogla: 3.8, strbske: 4, kope: 4, weinebene: 4, lomnica: 4.25, petzen: 4.3, klippitz: 4.4, krvavec: 4.6, gerlitzen: 4.8, bkk: 5, turrach: 5, kgora: 5.2, nassfeld: 5.5 },
+  nag: { maribor: 2, monich: 2.2, rogla: 2.4, weinebene: 2.4, kope: 2.6, stuhleck: 2.6, petzen: 2.9, klippitz: 3, matra: 3.3, krvavec: 3.4, gerlitzen: 3.5, bkk: 3.6, turrach: 3.7, kgora: 3.9, nassfeld: 4.2, donovaly: 4.6, jasna: 5, ruzomberok: 5, vratna: 5.3, strbske: 5.5, lomnica: 5.7 }
 };
 
 let bases = ls.get('bases', BASES0);
@@ -49,7 +49,6 @@ let baseId = ls.get('base', 'bud');
 let maxDrive = ls.get('drive', 3.5);
 let dayIx = ls.get('day', 1);
 let wx = ls.get('wx', {});            // resortId -> {t, days:{date:{...}}}
-let routes = ls.get('routes', {});    // baseKey -> {resortId: hours}
 let lastRun = ls.get('lastRun', null);
 let busy = false;
 
@@ -67,32 +66,13 @@ function hav(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 const base = () => bases.find(b => b.id === baseId) || bases[0];
-const baseKey = () => { const b = base(); return b.id + '@' + b.lat.toFixed(2) + ',' + b.lon.toFixed(2); };
 function drive(r) {
-  const live = routes[baseKey()]?.[r.id];
-  if (live != null) return live;
   const o = DRIVE0[baseId]?.[r.id];
   if (o != null) return o;
-  return Math.round((hav(base(), r) * 1.3 / 78 + 0.25) * 4) / 4;
+  return Math.round((hav(base(), r) * 1.3 / 72 + 0.25) * 4) / 4;
 }
 const fmtH = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : ''); };
 const inRange = () => resorts.map(r => ({ ...r, dh: drive(r) })).filter(r => r.dh <= maxDrive).sort((a, b) => a.dh - b.dh);
-
-async function fetchRoutes() {
-  const b = base(), key = baseKey();
-  const pts = [b, ...resorts];
-  const coords = pts.map(p => p.lon.toFixed(4) + ',' + p.lat.toFixed(4)).join(';');
-  try {
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
-    const res = await fetch(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=duration`, { signal: ctl.signal });
-    clearTimeout(tm);
-    const j = await res.json();
-    if (j.code !== 'Ok') return;
-    const row = j.durations[0], out = {};
-    resorts.forEach((r, i) => { const s = row[i + 1]; if (s != null) out[r.id] = Math.round((s / 3600 * 1.1 + 0.1) * 4) / 4; });
-    routes[key] = out; ls.set('routes', routes);
-  } catch (e) { /* keep estimates */ }
-}
 
 /* ---------- live forecast (Open-Meteo) ---------- */
 const HOURLY = 'temperature_2m,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,freezing_level_height,snow_depth';
@@ -103,8 +83,13 @@ async function meteo(list, elevKey) {
     elevation: list.map(r => r[elevKey]).join(','),
     hourly: HOURLY, past_days: '2', forecast_days: '4', timezone: 'Europe/Budapest', wind_speed_unit: 'kmh'
   });
-  const res = await fetch('https://api.open-meteo.com/v1/forecast?' + q);
-  if (!res.ok) throw new Error('Forecast service answered ' + res.status);
+  let res;
+  for (const wait of [0, 3000, 8000, 15000]) {
+    if (wait) { $('#go').textContent = 'Busy – retrying…'; await new Promise(r => setTimeout(r, wait)); }
+    res = await fetch('https://api.open-meteo.com/v1/forecast?' + q);
+    if (res.status !== 429 && res.status < 500) break;
+  }
+  if (!res.ok) throw new Error(res.status === 429 ? 'The forecast service is busy right now – try again in a minute.' : 'Forecast service answered ' + res.status);
   const j = await res.json();
   return Array.isArray(j) ? j : [j];
 }
@@ -271,11 +256,10 @@ async function update() {
   if (busy) return;
   busy = true; $('#go').disabled = true; $('#go').textContent = 'Checking…'; $('#msg').textContent = '';
   try {
-    await fetchRoutes();
-    renderSettings();
     const list = inRange().filter(r => !skip[r.id]);
     if (!list.length) throw new Error('No resorts within your drive limit.');
-    const [tops, bots] = await Promise.all([meteo(list, 't'), meteo(list, 'b')]);
+    const tops = await meteo(list, 't');
+    const bots = await meteo(list, 'b');
     list.forEach((r, i) => { if (tops[i]?.hourly && bots[i]?.hourly) wx[r.id] = { t: Date.now(), days: summarise(tops[i], bots[i]) }; });
     ls.set('wx', wx);
     lastRun = Date.now(); ls.set('lastRun', lastRun);
@@ -342,7 +326,6 @@ $('#resfound').addEventListener('click', e => {
     const nb = parseInt($('#nb').value, 10) || b, nt = parseInt($('#nt').value, 10) || b + 500;
     resorts.push({ id: 'r' + Date.now(), name: $('#newres').value.trim() || g.name, c: g.country_code || '', lat: g.latitude, lon: g.longitude, b: Math.min(nb, nt), t: Math.max(nb, nt) });
     ls.set('resorts', resorts); $('#newres').value = ''; $('#resfound').innerHTML = '';
-    routes = {}; ls.set('routes', routes);
     renderSettings(); renderList();
   };
 });

@@ -13,7 +13,7 @@ Tap **Update** and it:
 | What | Source |
 |---|---|
 | Temperature, wind and gusts, new snow, rain, cloud and fog, freezing level, modelled snow depth | [Open-Meteo forecast API](https://open-meteo.com/) |
-| Drive times | [OSRM](https://project-osrm.org/) public routing on OpenStreetMap data, with a straight-line fallback |
+| Drive times | Built-in typical times from Budapest and Nagypáli; estimated from distance elsewhere |
 | Adding places and resorts | Open-Meteo geocoding |
 
 Lift and piste openings aren't published as open data, so each card links to the resort's live snow report.
