@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -51,23 +51,21 @@
   <div class="row"><input type="text" id="newbase" placeholder="Staying somewhere else? Town name" aria-label="Town name"><button class="btn2" id="addbase" type="button">Add place</button></div>
   <div class="row"><input type="text" id="newres" placeholder="Add a resort, e.g. Kubínska hoľa" aria-label="Resort name"><button class="btn2" id="addres" type="button">Find resort</button></div>
   <div id="resfound"></div>
-  <p class="note">Resorts within your drive limit from <b id="bname"></b>. Untick any you never want checked.</p>
+  <p class="note">Resorts within your drive limit from <b id="bname"></b>. Untick any you never want checked. Tap a drive time to correct it.</p>
   <div class="rl" id="rl"></div>
   <details class="how"><summary>How the score works</summary>
     <p>Forecasts come live from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, computed separately for each resort's top and bottom station altitude. The score (0–100) for the chosen day weighs:</p>
     <ul>
-      <li><b>Wind (27%)</b> – gusts at the top during ski hours (9:00–16:00). Above ~60 km/h chairlifts and gondolas often stop. "Lift-friendly hours" counts the ski hours below that, and the whole score is scaled down by the hours lost to wind.</li>
-      <li><b>Snow quality (30%)</b> – fresh snow in the last 24–48 h, rain, soft snow when the bottom is above +3 °C, icy refreeze after rain or thaw, bitter cold below −15 °C.</li>
-      <li><b>Snow depth (18%)</b> – modelled natural snow at the top and bottom. It ignores artificial snow, so resorts that rely on snowmaking can look worse than they are.</li>
-      <li><b>Altitude (8%)</b> – higher, bigger mountains hold snow better.</li>
-      <li><b>Visibility (7%)</b> – cloud and fog at the top.</li>
-      <li><b>Drive (10%)</b> – full marks up to 1.5 h, nothing at 5 h.</li>
+      <li><b>Snow quality (32%)</b> – fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, bitter cold.</li>
+      <li><b>Wind (25%)</b> – gusts 9:00–16:00 at the top and at the bottom station. Strong wind on top usually stops only the upper lifts, so the bottom counts more. The score is trimmed by the lift hours lost to wind.</li>
+      <li><b>Slopes (15%)</b> – resorts are assumed open with machine-made, groomed pistes. Lots of natural snow adds to the score. If you check a resort's live report and it's only partly open or closed, set that on its card: it's remembered for 2 days.</li>
+      <li><b>Drive (13%)</b>, <b>altitude (8%)</b>, <b>visibility (7%)</b>.</li>
     </ul>
-    <p>Lift and piste openings aren't available as open data, so check the resort's live report (the link on each card) before you drive.</p>
+    <p>No free service publishes which lifts and pistes are open, so the app can't check that by itself. Use the live-report link on each card.</p>
   </details>
   <p class="note">Drive times from Budapest and Nagypáli are typical winter door-to-door times; from other places they are estimated from distance.</p>
 </section>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

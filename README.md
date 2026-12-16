@@ -20,10 +20,12 @@ Lift and piste openings aren't published as open data, so each card links to the
 
 ## Scoring (0–100)
 
-* **Wind, 27%**: gusts at the top between 09:00 and 16:00. Hours with gusts under 60 km/h (and average wind under 45 km/h) count as *lift-friendly hours*, and the whole score is scaled by that share, so the days and places where you can ski longest come out on top.
-* **Snow quality, 30%**: fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, and bitter cold.
-* **Snow depth, 18%**: modelled natural snow at the top and bottom (snowmaking isn't included).
-* **Altitude, 8%**, **visibility, 7%**, **drive time, 10%**.
+* **Snow quality, 32%**: fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, and bitter cold.
+* **Wind, 25%**: gusts between 09:00 and 16:00 at the top and the bottom station (lifts stop at roughly 70 km/h). A windy summit usually stops only the upper lifts, so the bottom counts for 65%. The whole score is trimmed by the lift hours lost.
+* **Slopes, 15%**: resorts are assumed open with groomed, machine-made pistes; plenty of natural snow scores higher. You can mark a resort *open / partly open / closed* on its card after checking its live report. That's remembered for 2 days (partly open ×0.75, closed ×0).
+* **Drive, 13%**, **altitude, 8%**, **visibility, 7%**.
+
+Drive times can be corrected per resort in Settings.
 
 You can tune the weights in `score()` in `app.js`.
 

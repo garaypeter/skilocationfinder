@@ -74,3 +74,6 @@ input[type=text]{flex:1;min-width:180px;min-height:44px;border-radius:12px;borde
 #resfound button{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);margin:4px 0;font-weight:500}
 .note,.how{color:var(--mute);font-size:14px}
 .how ul{padding-left:18px}
+.rl .dt{width:68px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;text-align:right}
+.st{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.st select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;flex:1;max-width:260px}
