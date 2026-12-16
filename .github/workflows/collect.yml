@@ -1,0 +1,28 @@
+name: collect resort status
+on:
+  schedule:
+    - cron: '*/30 4-20 * * *'   # every 30 min, about 05:00–21:30 Budapest time
+  push:
+    branches: [main]
+    paths: ['tools/collect.mjs', '.github/workflows/collect.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: collect, cancel-in-progress: false }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/collect.mjs
+      - name: Publish to the status branch (single commit, no history)
+        run: |
+          mkdir /tmp/out && cp status.json /tmp/out/ && cd /tmp/out
+          git init -q -b status
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json && git commit -qm "status $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" status
