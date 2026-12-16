@@ -85,3 +85,6 @@ input[type=text]{flex:1;min-width:180px;min-height:44px;border-radius:12px;borde
 .zones em{font-style:normal;color:var(--mute);white-space:nowrap}
 details.hid{margin-top:6px}details.hid summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
 details.hid .r{margin-top:10px;opacity:.75}
+.lifts{list-style:none;padding:0;margin:6px 0 0;columns:2 200px;font-size:13px;color:var(--mute)}
+.lifts li{break-inside:avoid;padding:2px 0}.lifts li.on{color:var(--ink)}.lifts li.on::first-letter{color:var(--good)}
+.lifts small{color:var(--mute)}

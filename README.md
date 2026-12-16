@@ -16,16 +16,16 @@ Tap **Update** and it:
 | Drive times | Built-in typical times from Budapest and Nagypáli; estimated from distance elsewhere |
 | Adding places and resorts | Open-Meteo geocoding |
 
-Lift and piste openings aren't published as open data, so each card links to the resort's live snow report.
+| Open slopes (km), open lifts, snow depth, resort open/closed | Resort snow reports on skiresort.info, plus lift-by-lift Intermaps feeds for Austrian resorts. Collected every 30 min by `.github/workflows/collect.yml` (`tools/collect.mjs`) into the `status` branch |
 
 ## Scoring (0–100)
 
 The aim is: **where can I ski the most km, on the best snow, for the drive?**
 
-* **Skiable km, 45%** – each resort has its piste km and its lift *zones*, each with the summit gust (km/h, from the forecast model) above which that zone usually stops. Examples: Stuhleck's Steinbachalm ≈ 65 km/h while the main slopes keep running. At Jasná, Chopok top (A2) ≈ 60 km/h and Chopok south ≈ 65 km/h while A1 (Jasná–Priehyba) keeps going. Hour by hour from 09:00 to 16:00, the app works out which zones run and averages the km. Scored on a log scale, so 4 km ≈ 0.43, 15 km ≈ 0.75 and 40 km+ = 1.
+* **Skiable km, 45%** – starts from the km the resort reports open right now. Lift zones then come off for the hours the forecast summit gusts exceed their limit, e.g. Stuhleck's Steinbachalm ≈ 65 km/h. At Jasná, Chopok top (A2) ≈ 60 km/h and Chopok south ≈ 65 km/h while A1 keeps going. Where the resort publishes lift-by-lift status (Austria), zones already closed aren't counted twice. Log scale: 4 km ≈ 0.43, 15 km ≈ 0.75, 40 km+ = 1. Future days assume today's open runs.
 * **Snow quality, 33%** – fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, and bitter cold.
 * **Drive, 15%**, **visibility, 7%**.
-* **Hidden**: resorts with no natural snow (model) where it also hasn't been ≤ −3 °C for 30+ hours in the past week (no snowmaking possible), or ones you marked closed. With thin natural snow, km are trimmed by 20%.
+* **Hidden**: resorts that report themselves closed (or 0 lifts open). For resorts without a report (Mátra): no natural snow and not cold enough in the past week to make snow.
 * You can mark a resort *open / partly open / closed* on its card after checking its live report (remembered for 2 days).
 
 Resort km, zones and wind limits live in `RES0` at the top of `app.js`. They're approximate, so adjust them as you learn how each resort really behaves.
