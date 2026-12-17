@@ -21,9 +21,9 @@ const RES0 = [
   { id: 'matra',      name: 'Mátraszentistván',            c: 'HU', lat: 47.917, lon: 19.925, b: 740,  t: 925,  km: 4,   z: [{ n: 'All lifts', s: 1, g: 90 }] },
   { id: 'donovaly',   name: 'Donovaly',                    c: 'SK', lat: 48.880, lon: 19.225, b: 913,  t: 1361, km: 11,  z: Z(.5, 75, 'Nová hoľa (top)', 95, 'Záhradište and lower slopes') },
   { id: 'jasna',      name: 'Jasná Nízke Tatry (Chopok)',  c: 'SK', lat: 48.955, lon: 19.587, b: 940,  t: 2004, km: 49,  z: [
-      { n: 'Chopok top – Funitel / Lúčky–Chopok (A2)', s: .25, g: 60 },
-      { n: 'Chopok south – Kosodrevina–Chopok', s: .2, g: 65 },
-      { n: 'Jasná–Priehyba, Biela púť, Záhradky (A1)', s: .55, g: 100 }] },
+      { n: 'A1 Funitel Priehyba–Chopok (north, wind-resistant)', s: .2, g: 95 },
+      { n: 'A2 Kosodrevina–Chopok (south)', s: .2, g: 60 },
+      { n: 'Lower north and south slopes', s: .6, g: 100 }] },
   { id: 'ruzomberok', name: 'Skipark Ružomberok',          c: 'SK', lat: 49.070, lon: 19.320, b: 600,  t: 1209, km: 11,  z: Z(.4, 75, 'Malinô Brdo top', 90, 'Gondola and lower slopes') },
   { id: 'vratna',     name: 'Vrátna Free Time Zone',       c: 'SK', lat: 49.210, lon: 19.050, b: 750,  t: 1500, km: 14,  z: Z(.4, 60, 'Chleb chairlift', 90, 'Paseky and lower slopes') },
   { id: 'strbske',    name: 'Štrbské Pleso',               c: 'SK', lat: 49.120, lon: 20.060, b: 1320, t: 1840, km: 12,  z: Z(.5, 70, 'Solisko upper') },
@@ -228,6 +228,8 @@ function score(r, d) {
   if (closed) s = 0;
   return { s: Math.round(s), km: Math.round(km * 10) / 10, kmTot: L?.kmTotal ?? r.km, avail, zs, q, fresh, st, thin, L, closed };
 }
+// [9,10,13] -> ['9:00–11:00', '13:00–14:00']
+function runs(hs) { const o = []; let a = hs[0], p = hs[0]; for (const h of hs.slice(1).concat(99)) { if (h !== p + 1) { o.push(`${a}:00–${p + 1}:00`); a = h; } p = h; } return o; }
 function reasons(r, d, x) {
   const good = [], bad = [], L = x.L;
   if (x.st) (x.st === 'open' ? good : bad).push(STATUS[x.st].label);
@@ -239,8 +241,10 @@ function reasons(r, d, x) {
   for (const z of x.zs) if (z.now === false && r.z.length > 1) bad.push(`${z.n} closed now (resort report)`);
   const windy = x.zs.filter(z => z.now !== false && z.share < 1);
   for (const z of windy) {
-    const h = z.shut, span = h.length >= 8 ? 'all day' : `${h[0]}:00–${h[h.length - 1] + 1}:00`;
-    bad.push(`${z.n} likely stopped by wind ${span} (gusts ${d.gust} km/h)`);
+    // list the hours the lift should still run, instead of a misleading first–last span
+    const run = SKI_H.filter(hh => !z.shut.includes(hh)), peak = Math.max(...(d.gustH || []).filter(v => v != null));
+    const when = !run.length ? 'all day' : z.shut.length <= run.length ? runs(z.shut).join(', ') : 'most of the day – possible ' + runs(run).join(', ');
+    bad.push(`${z.n}: likely stopped by wind ${when} (gusts up to ${Math.round(peak)} km/h, limit ~${z.g})`);
   }
   if (!windy.length && d.gust != null) good.push(d.gust <= 40 ? `calm (gusts ${d.gust} km/h)` : `gusts ${d.gust} km/h – lifts should run`);
   if (x.kmTot < 8) bad.push(`small area (${x.kmTot} km) – fine for a 1–2 h session, not a full day`);

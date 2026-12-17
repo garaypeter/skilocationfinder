@@ -22,7 +22,7 @@ Tap **Update** and it:
 
 The aim is: **where can I ski the most km, on the best snow, for the drive?**
 
-* **Skiable km, 45%** – starts from the km the resort reports open right now. Lift zones then come off for the hours the forecast summit gusts exceed their limit, e.g. Stuhleck's Steinbachalm ≈ 65 km/h. At Jasná, Chopok top (A2) ≈ 60 km/h and Chopok south ≈ 65 km/h while A1 keeps going. Where the resort publishes lift-by-lift status (Austria), zones already closed aren't counted twice. Log scale: 4 km ≈ 0.43, 15 km ≈ 0.75, 40 km+ = 1. Future days assume today's open runs.
+* **Skiable km, 45%** – starts from the km the resort reports open right now. Lift zones then come off for the hours the forecast summit gusts exceed their limit, e.g. Stuhleck's Steinbachalm ≈ 65 km/h. At Jasná, A2 (Kosodrevina–Chopok gondola, south) ≈ 60 km/h while A1 (the two-rope Funitel, north) keeps going to ≈ 95 km/h. Where the resort publishes lift-by-lift status (Austria), zones already closed aren't counted twice. Log scale: 4 km ≈ 0.43, 15 km ≈ 0.75, 40 km+ = 1. Future days assume today's open runs.
 * **Snow quality, 33%** – fresh snow in the last 24–48 h; penalties for rain, soft snow (bottom above +3 °C), a mild top, icy refreeze after a thaw, and bitter cold.
 * **Drive, 15%**, **visibility, 7%**.
 * **Hidden**: resorts that report themselves closed (or 0 lifts open). For resorts without a report (Mátra): no natural snow and not cold enough in the past week to make snow.
