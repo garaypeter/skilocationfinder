@@ -168,8 +168,10 @@ function windS(g) { if (g == null) return .6; if (g <= 35) return 1; if (g <= 60
 const STATUS = { open: { f: 1, label: 'You marked: open' }, partly: { f: .6, label: 'You marked: partly open' }, closed: { f: 0, label: 'You marked: closed' } };
 function stat(id) { const x = status[id]; return x && Date.now() - x.t < 2 * 864e5 ? x.v : null; }
 // Live resort report: open km/lifts, snow depth, lift-by-lift status where the resort publishes it.
+const LIVE_MAX_AGE = 12 * 3600e3;   // older reports (e.g. yesterday's) are not trusted
 function liveOf(id) {
-  const v = live?.resorts?.[id]; if (!v) return null;
+  if (!live?.at || Date.now() - Date.parse(live.at) > LIVE_MAX_AGE) return null;
+  const v = live.resorts?.[id]; if (!v) return null;
   const sr = v.sr || {}, im = v.im || null, imKm = im && im.kmTotal > 0;
   const liftsOpen = sr.liftsOpen ?? im?.liftsOpen ?? null, liftsTotal = sr.liftsTotal ?? im?.liftsTotal ?? null;
   return {
@@ -424,4 +426,15 @@ renderAll();
 if (!lastRun || Date.now() - lastRun > 3600000) update();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Test hook: only active when the test runner sets window.__SKI_TEST__ before loading the app.
+if (window.__SKI_TEST__) Object.assign(window.__SKI_TEST__, {
+  RES0, DRIVE0, Z, SKI_H, summarise, score, reasons, runs, zonesOpen, liveOf, noSnow, drive, rows, update, esc,
+  get: () => ({ resorts, live, wx, status, baseId, maxDrive, dayIx, myDrive, skip, lastRun }),
+  set(o) {
+    if ('live' in o) live = o.live; if ('wx' in o) wx = o.wx; if ('status' in o) status = o.status; if ('baseId' in o) baseId = o.baseId;
+    if ('maxDrive' in o) maxDrive = o.maxDrive; if ('dayIx' in o) dayIx = o.dayIx; if ('myDrive' in o) myDrive = o.myDrive; if ('skip' in o) skip = o.skip;
+    renderAll();
+  }
+});
 }

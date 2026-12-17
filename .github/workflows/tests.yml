@@ -1,0 +1,24 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '10 5 * * *'   # every morning ~06:10 Budapest: check the live sources still work
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: App and collector tests
+        run: npm test
+      - name: Live source checks
+        if: github.event_name != 'pull_request'
+        run: npm run test:live

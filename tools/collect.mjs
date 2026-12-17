@@ -1,9 +1,10 @@
 // Collects live resort status (open lifts/slopes, snow depth) and writes status.json.
 // Runs in GitHub Actions every 30 minutes; the app reads the result from the `status` branch.
 import { writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 
 // sr = skiresort.info slugs to try (first that works wins); im = Intermaps feed slug (lift-by-lift status)
-const RESORTS = {
+export const RESORTS = {
   matra:      { sr: ['matraszentistvan', 'matra-ski-park-matraszentistvan', 'skipark-matraszentistvan', 'matrapark-matraszentistvan'] },
   donovaly:   { sr: ['donovaly-park-snow'] },
   jasna:      { sr: ['jasna-nizke-tatry-chopok'] },
@@ -30,37 +31,44 @@ const UA = { 'user-agent': 'Mozilla/5.0 (compatible; skilocationfinder/1.0; +htt
 const num = s => { if (s == null) return null; const m = String(s).replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };
 const field = (t, f) => { const m = t.match(new RegExp(`data-live-field="${f}"[^>]*>([^<]*)<`)); return m ? m[1].trim() : null; };
 
+// Parse a skiresort.info snow-report page. Returns null if the page has no snow report fields.
+export function parseSkiresort(t, slug) {
+  const slope = field(t, 'slopeShortLabel'), lift = field(t, 'liftShortLabel'), status = field(t, 'statusLabel') || '';
+  if (!slope && !lift && !status) return null;
+  const [kmOpen, kmTotal] = (slope || '').split('/').map(num);
+  const [liftsOpen, liftsTotal] = (lift || '').split('/').map(num);
+  return {
+    slug, statusText: status,
+    open: /closed/i.test(status) ? false : /open/i.test(status) ? true : null,
+    kmOpen: kmOpen ?? null, kmTotal: kmTotal ?? null, liftsOpen: liftsOpen ?? null, liftsTotal: liftsTotal ?? null,
+    snowTop: num(field(t, 'snowTop')), snowBase: num(field(t, 'snowBase')), quality: field(t, 'snowreportSnowquality'),
+    reportDate: field(t, 'snowreportChangeDateLabel'), lastSnow: field(t, 'snowreportLastsnowLabel'), note: field(t, 'statusNote') || null
+  };
+}
 async function skiresort(slugs) {
   for (const slug of slugs) {
     const r = await fetch(`https://www.skiresort.info/ski-resort/${slug}/snow-report/`, { headers: UA });
     if (!r.ok) continue;
-    const t = await r.text();
-    const slope = field(t, 'slopeShortLabel'), lift = field(t, 'liftShortLabel'), status = field(t, 'statusLabel') || '';
-    if (!slope && !lift && !status) continue;
-    const [kmOpen, kmTotal] = (slope || '').split('/').map(num);
-    const [liftsOpen, liftsTotal] = (lift || '').split('/').map(num);
-    return {
-      slug, statusText: status,
-      open: /closed/i.test(status) ? false : /open/i.test(status) ? true : null,
-      kmOpen: kmOpen ?? null, kmTotal: kmTotal ?? null, liftsOpen: liftsOpen ?? null, liftsTotal: liftsTotal ?? null,
-      snowTop: num(field(t, 'snowTop')), snowBase: num(field(t, 'snowBase')), quality: field(t, 'snowreportSnowquality'),
-      reportDate: field(t, 'snowreportChangeDateLabel'), lastSnow: field(t, 'snowreportLastsnowLabel'), note: field(t, 'statusNote') || null
-    };
+    const rec = parseSkiresort(await r.text(), slug);
+    if (rec) return rec;
   }
   throw new Error('no skiresort.info page for ' + slugs.join(', '));
 }
-
-async function intermaps(slug) {
-  const r = await fetch(`https://winter.intermaps.com/${slug}/data?lang=en`, { headers: UA });
-  if (!r.ok) throw new Error('intermaps ' + r.status);
-  const j = await r.json();
+// Parse an Intermaps lift/slope feed.
+export function parseIntermaps(j) {
   const ai = x => x.popup?.['additional-info'] || {};
   const lifts = (j.lifts || []).map(l => ({ n: l.popup?.title || '', st: l.status, top: ai(l)['altitude-mountain'] ?? null, bot: ai(l)['altitude-valley'] ?? null, len: ai(l).length ?? null, type: l.subtitle || '' }));
   const slopes = (j.slopes || []).map(s => ({ n: s.popup?.title || '', st: s.status, len: ai(s).length || 0 }));
   const km = a => Math.round(a.reduce((x, s) => x + s.len, 0) / 100) / 10;
   return { lifts, kmOpen: km(slopes.filter(s => s.st === 'open')), kmTotal: km(slopes), liftsOpen: lifts.filter(l => l.st === 'open').length, liftsTotal: lifts.length };
 }
+async function intermaps(slug) {
+  const r = await fetch(`https://winter.intermaps.com/${slug}/data?lang=en`, { headers: UA });
+  if (!r.ok) throw new Error('intermaps ' + r.status);
+  return parseIntermaps(await r.json());
+}
 
+export async function collect() {
 const out = { at: new Date().toISOString(), resorts: {}, errors: {} };
 for (const [id, src] of Object.entries(RESORTS)) {
   const rec = {};
@@ -71,3 +79,6 @@ for (const [id, src] of Object.entries(RESORTS)) {
 }
 await writeFile('status.json', JSON.stringify(out));
 console.log(Object.keys(out.resorts).length, 'resorts;', Object.keys(out.errors).length, 'errors', out.errors);
+  return out;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await collect();

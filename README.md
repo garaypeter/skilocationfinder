@@ -55,3 +55,13 @@ You can add more resorts or remove these in the app's Settings. To change the de
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
+
+## Tests
+
+```sh
+npm ci
+npm test            # 67 tests: ranking rules, wind model, closed/stale reports, settings, error handling, data integrity, collector parsers
+npm run test:live   # checks the real sources (Open-Meteo, skiresort.info, Intermaps, the status branch) still answer in the expected format
+```
+
+GitHub Actions (`.github/workflows/tests.yml`) runs both on every push and the live checks every morning, so a source that changes its format shows up as a failed run (GitHub emails you) before you rely on the app.
