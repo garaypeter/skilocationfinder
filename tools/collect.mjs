@@ -81,19 +81,41 @@ export function parseTmrSlopes(html) {
   }
   return out;
 }
-// "Open" on Jasná's slope list doesn't mean reachable: with the summit lifts shut most open slopes can't be skied.
-// Count only slopes reachable through open lifts, using the lift-and-run network from the Jasná planner (same author).
-export function reachableKm(engineSrc, lifts, slopes) {
+// "Open" on Jasná's slope list doesn't mean reachable: with the summit lifts shut most open slopes can't be skied,
+// and the north and south sides split into separate areas. Using the lift-and-run network from the Jasná planner
+// (same author), count the slope metres reachable from each open lift's bottom station, only the reachable part of
+// partly reachable slopes. kmOpen = the best single area (what you can ski from one car park); kmAll = all areas.
+export function reachable(engineSrc, lifts, slopes) {
   const module = { exports: {} };
   vm.runInNewContext(engineSrc, { module });
-  const E = module.exports;
+  const { LIFTS, RUNS, DESC, WALKS = [], NODES } = module.exports;
   const open = new Set(lifts.filter(l => l.st === 'open').map(l => l.n.split(' ')[0]));
-  const st = { open: '00:00', close: '23:59', lifts: Object.fromEntries(E.LIFTS.map(l => [l.id, open.has(l.id)])), runs: Object.fromEntries(slopes.map(s => [s.id, s.st === 'open'])) };
-  const ids = new Set();
-  for (const l of E.LIFTS.filter(l => open.has(l.id)))
-    for (const id of E.plan({ start: 'KRU', from: l.from, area: 'X', speed: 22, queue: 3, lw: 0.8, depth: 1, t0: 600, end: 900, routeOnly: true }, st).avail) ids.add(id);
-  const lens = Object.fromEntries(E.RUNS.map(r => [r.id, r.len]));
-  return Math.round([...ids].reduce((a, id) => a + (lens[id] || 0), 0) / 100) / 10;
+  const runOpen = new Set(slopes.filter(s => s.st === 'open').map(s => s.id));
+  const len = Object.fromEntries(RUNS.map(r => [r.id, r.len]));
+  const L = LIFTS.filter(l => open.has(l.id)), D = DESC.filter(d => d.parts.every(p => runOpen.has(p.id)));
+  const from = n0 => {
+    const seen = new Set([n0]), q = [n0], used = new Map(), ls = new Set();
+    const go = t => { if (!seen.has(t)) { seen.add(t); q.push(t); } };
+    while (q.length) {
+      const n = q.shift();
+      for (const l of L) if (l.from === n) { ls.add(l.id); go(l.to); }
+      for (const d of D) if (d.from === n) { for (const p of d.parts) used.set(p.id, Math.max(used.get(p.id) || 0, p.f)); go(d.to); }
+      for (const w of WALKS) if (w[0] === n) go(w[1]);
+    }
+    return { used, lifts: [...ls].sort(), m: [...used].reduce((a, [id, f]) => a + f * len[id], 0) };
+  };
+  const areas = new Map(), all = new Map();
+  for (const l of L) {
+    const r = from(l.from), key = r.lifts.join(',');
+    for (const [id, f] of r.used) all.set(id, Math.max(all.get(id) || 0, f));
+    const prev = areas.get(key);
+    if (!prev || r.m > prev.m) areas.set(key, { ...r, base: NODES?.[l.from]?.[0] || l.from });
+  }
+  const km = m => Math.round(m / 100) / 10;
+  // keep areas that aren't contained in a bigger one
+  const list = [...areas.values()].filter(a => ![...areas.values()].some(b => b !== a && b.m > a.m && a.lifts.every(x => b.lifts.includes(x))))
+    .sort((a, b) => b.m - a.m).map(a => ({ km: km(a.m), lifts: a.lifts, base: a.base, slopes: [...a.used.keys()] }));
+  return { kmOpen: list[0]?.km ?? 0, kmAll: km([...all].reduce((a, [id, f]) => a + f * len[id], 0)), areas: list };
 }
 async function tmr(site) {
   const get = async kind => { const r = await fetch(`https://laravel.jasna.sk/api/${site}/${kind}?lang=en`, { headers: { ...UA, origin: 'https://www.jasna.sk', referer: 'https://www.jasna.sk/' } }); if (!r.ok) throw new Error(`tmr ${kind} ${r.status}`); return r.text(); };
@@ -104,9 +126,9 @@ async function tmr(site) {
   let reach = null;
   if (site === 'jasna') {
     const r = await fetch('https://raw.githubusercontent.com/garaypeter/jasna-planner/main/engine.js');
-    if (r.ok) reach = reachableKm(await r.text(), lifts, slopes);
+    if (r.ok) reach = reachable(await r.text(), lifts, slopes);
   }
-  return { lifts, kmOpen: reach ?? listed, kmListed: listed, reachable: reach != null, kmTotal: km(slopes), liftsOpen: lifts.filter(l => l.st === 'open').length, liftsTotal: lifts.length };
+  return { lifts, kmOpen: reach ? reach.kmOpen : listed, kmAll: reach?.kmAll ?? null, areas: reach?.areas ?? null, kmListed: listed, reachable: !!reach, kmTotal: km(slopes), liftsOpen: lifts.filter(l => l.st === 'open').length, liftsTotal: lifts.length };
 }
 
 // Parse an Intermaps lift/slope feed.

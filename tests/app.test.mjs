@@ -119,11 +119,12 @@ describe('Jasná with its own lift-by-lift status (18 Dec 2026: summit lifts shu
 });
 
 test('Jasná: reachable km used, with the listed-open figure shown for comparison', async () => {
-  const im = { lifts: [{ n: 'A1 Priehyba - Chopok', st: 'closed' }, { n: 'A5 Krupová - Kosodrevina', st: 'open' }], kmOpen: 12, kmListed: 33.2, reachable: true, kmTotal: 52.8, liftsOpen: 5, liftsTotal: 21 };
+  const im = { lifts: [{ n: 'A1 Priehyba - Chopok', st: 'closed' }, { n: 'A5 Krupová - Kosodrevina', st: 'open' }], kmOpen: 6.1, kmAll: 9.7, kmListed: 33.2, reachable: true, kmTotal: 52.8, liftsOpen: 5, liftsTotal: 21,
+    areas: [{ km: 6.1, base: 'Záhradky', lifts: ['B2', 'B3', 'B8'] }, { km: 3.6, base: 'Krupová', lifts: ['A5', 'B6'] }] };
   const ctx = await run({ storage: { skip: only('jasna'), day: 0 }, live: live({ jasna: { ...sr(), im } }) });
   const c = cards(ctx)[0];
-  assert.match(c.sub, /~12 of 52.8 km skiable/);
-  assert.ok(c.chips.includes('open now: 12 km reachable with the lifts running (33.2 of 52.8 km listed open), 5/21 lifts'), c.chips.join(' | '));
+  assert.match(c.sub, /~6.1 of 52.8 km skiable/);
+  assert.ok(c.chips.includes("open now: 6.1 km skiable from one car park (start at Záhradky: B2, B3, B8) – the other area (3.6 km from Krupová) isn't connected today; 33.2 of 52.8 km listed open, 5/21 lifts"), c.chips.join(' | '));
   ctx.close();
 });
 

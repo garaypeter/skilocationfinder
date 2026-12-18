@@ -177,7 +177,7 @@ function liveOf(id) {
   const sr = v.sr || {}, im = v.im || null, imKm = im && im.kmTotal > 0;
   const liftsOpen = im?.liftsTotal ? im.liftsOpen : sr.liftsOpen ?? null, liftsTotal = im?.liftsTotal || sr.liftsTotal || null;
   return {
-    at: live.at, kmListed: im?.reachable ? im.kmListed : null,
+    at: live.at, kmListed: im?.reachable ? im.kmListed : null, areas: im?.reachable ? im.areas : null,
     kmOpen: imKm ? im.kmOpen : sr.kmOpen ?? null, kmTotal: imKm ? im.kmTotal : sr.kmTotal ?? null,
     liftsOpen, liftsTotal, closed: sr.open === false || liftsOpen === 0,
     snowTop: sr.snowTop ?? null, snowBase: sr.snowBase ?? null, quality: sr.quality || '', date: sr.reportDate || '', lifts: im?.lifts || null
@@ -249,8 +249,9 @@ function reasons(r, d, x) {
   if (!L) bad.push('no current lift report – check the resort before driving');
   else if (Date.now() - Date.parse(L.at) > 2 * 3600e3) bad.push(`lift report from ${new Date(L.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} – may be out of date`);
   if (L) {
+    const A = L.areas || [];
     const t = L.kmListed != null && L.kmListed > L.kmOpen + 1
-      ? `open now: ${L.kmOpen} km reachable with the lifts running (${L.kmListed} of ${L.kmTotal} km listed open), ${L.liftsOpen}/${L.liftsTotal} lifts`
+      ? `open now: ${L.kmOpen} km skiable from one car park (${A[0] ? 'start at ' + A[0].base + ': ' + A[0].lifts.join(', ') : ''})${A.length > 1 ? ' – the other area (' + A.slice(1).map(a => a.km + ' km from ' + a.base).join(', ') + ') isn\'t connected today' : ''}; ${L.kmListed} of ${L.kmTotal} km listed open, ${L.liftsOpen}/${L.liftsTotal} lifts`
       : `open now: ${L.kmOpen ?? '?'} of ${L.kmTotal ?? '?'} km, ${L.liftsOpen ?? '?'}/${L.liftsTotal ?? '?'} lifts`;
     if (L.closed) bad.push('closed – resort report');
     else ((L.kmOpen ?? 0) < 5 || (L.kmTotal && L.kmOpen / L.kmTotal < .3) ? bad : good).push(t);
