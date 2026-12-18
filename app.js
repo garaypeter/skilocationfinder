@@ -21,9 +21,9 @@ const RES0 = [
   { id: 'matra',      name: 'Mátraszentistván',            c: 'HU', lat: 47.917, lon: 19.925, b: 740,  t: 925,  km: 4,   z: [{ n: 'All lifts', s: 1, g: 90 }] },
   { id: 'donovaly',   name: 'Donovaly',                    c: 'SK', lat: 48.880, lon: 19.225, b: 913,  t: 1361, km: 11,  z: Z(.5, 75, 'Nová hoľa (top)', 95, 'Záhradište and lower slopes') },
   { id: 'jasna',      name: 'Jasná Nízke Tatry (Chopok)',  c: 'SK', lat: 48.955, lon: 19.587, b: 940,  t: 2004, km: 49,  z: [
-      { n: 'A1 Funitel Priehyba–Chopok (north, wind-resistant)', s: .2, g: 95 },
-      { n: 'A2 Kosodrevina–Chopok (south)', s: .2, g: 60 },
-      { n: 'Lower north and south slopes', s: .6, g: 100 }] },
+      { n: 'A1 Funitel Priehyba–Chopok (north, wind-resistant)', s: .2, g: 95, m: '^A1\\b' },
+      { n: 'A2 Kosodrevina–Chopok (south)', s: .2, g: 60, m: '^A2\\b' },
+      { n: 'Lower north and south slopes', s: .6, g: 100, m: '^(A[3-6]|B\\d|C\\d)\\b' }] },
   { id: 'ruzomberok', name: 'Skipark Ružomberok',          c: 'SK', lat: 49.070, lon: 19.320, b: 600,  t: 1209, km: 11,  z: Z(.4, 75, 'Malinô Brdo top', 90, 'Gondola and lower slopes') },
   { id: 'vratna',     name: 'Vrátna Free Time Zone',       c: 'SK', lat: 49.210, lon: 19.050, b: 750,  t: 1500, km: 14,  z: Z(.4, 60, 'Chleb chairlift', 90, 'Paseky and lower slopes') },
   { id: 'strbske',    name: 'Štrbské Pleso',               c: 'SK', lat: 49.120, lon: 20.060, b: 1320, t: 1840, km: 12,  z: Z(.5, 70, 'Solisko upper') },
@@ -173,10 +173,12 @@ const LIVE_MAX_AGE = 12 * 3600e3;   // older reports (e.g. yesterday's) are not 
 function liveOf(id) {
   if (!live?.at || Date.now() - Date.parse(live.at) > LIVE_MAX_AGE) return null;
   const v = live.resorts?.[id]; if (!v) return null;
+  // lift-by-lift feeds (the resort's own, updated live) win over the daily snow report
   const sr = v.sr || {}, im = v.im || null, imKm = im && im.kmTotal > 0;
-  const liftsOpen = sr.liftsOpen ?? im?.liftsOpen ?? null, liftsTotal = sr.liftsTotal ?? im?.liftsTotal ?? null;
+  const liftsOpen = im?.liftsTotal ? im.liftsOpen : sr.liftsOpen ?? null, liftsTotal = im?.liftsTotal || sr.liftsTotal || null;
   return {
-    kmOpen: sr.kmOpen ?? (imKm ? im.kmOpen : null), kmTotal: sr.kmTotal ?? (imKm ? im.kmTotal : null),
+    at: live.at,
+    kmOpen: imKm ? im.kmOpen : sr.kmOpen ?? null, kmTotal: imKm ? im.kmTotal : sr.kmTotal ?? null,
     liftsOpen, liftsTotal, closed: sr.open === false || liftsOpen === 0,
     snowTop: sr.snowTop ?? null, snowBase: sr.snowBase ?? null, quality: sr.quality || '', date: sr.reportDate || '', lifts: im?.lifts || null
   };
@@ -215,7 +217,8 @@ function score(r, d) {
   const zs = zonesOpen(r, d, L);
   const thin = L ? false : (d.depthTop ?? 0) < 15 && (d.depthBot ?? 0) < 15;
   // start from what's actually open according to the resort; fall back to total km
-  const baseKm = L?.kmOpen != null ? L.kmOpen : r.km * (thin ? .8 : 1);
+  // no current report: count only half the resort, and say so — a full-resort guess misled on 18 Dec 2026 (Jasná summit lifts shut)
+  const baseKm = L?.kmOpen != null ? L.kmOpen : r.km * (thin ? .8 : 1) * .5;
   // wind can only stop zones that are running
   const act = zs.filter(z => z.now !== false), sAct = act.reduce((a, z) => a + z.s, 0) || 1;
   const avail = act.reduce((a, z) => a + z.s * z.share, 0) / sAct;
@@ -243,6 +246,8 @@ function runs(hs) { const o = []; let a = hs[0], p = hs[0]; for (const h of hs.s
 function reasons(r, d, x) {
   const good = [], bad = [], L = x.L;
   if (x.st) (x.st === 'open' ? good : bad).push(STATUS[x.st].label);
+  if (!L) bad.push('no current lift report – check the resort before driving');
+  else if (Date.now() - Date.parse(L.at) > 2 * 3600e3) bad.push(`lift report from ${new Date(L.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} – may be out of date`);
   if (L) {
     const t = `open now: ${L.kmOpen ?? '?'} of ${L.kmTotal ?? '?'} km, ${L.liftsOpen ?? '?'}/${L.liftsTotal ?? '?'} lifts`;
     if (L.closed) bad.push('closed – resort report');

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadApp, location, day } from './helpers.mjs';
 import { closeAll } from './helpers.mjs';
 test.after(closeAll);
-import { RESORTS, parseSkiresort, parseIntermaps } from '../tools/collect.mjs';
+import { RESORTS, parseSkiresort, parseIntermaps, parseTmrLifts, parseTmrSlopes } from '../tools/collect.mjs';
 
 const ctx = await loadApp();
 const { RES0, DRIVE0, SKI_H, summarise, runs, esc } = ctx.T;
@@ -66,6 +66,20 @@ describe('status collector parsers', () => {
   test('decimal commas and missing numbers', () => {
     const r = parseSkiresort(page({ statusLabel: 'Ski resort open', slopeShortLabel: '3,5/14,6' }));
     assert.equal(r.kmOpen, 3.5); assert.equal(r.liftsOpen, null);
+  });
+  // shaped like laravel.jasna.sk/api/jasna/lanovky and /snehove-zjazdovky (18 Dec 2026)
+  const liftRow = (st, code, name, nums) => `<tr><td><img src="x" alt="${st}"></td><td><img alt="Kabínková lanovka"></td><td>${code}</td><td>${name}</td>${nums.map(n => `<td>${n}</td>`).join('')}<td>-</td></tr>`;
+  const slopeRow = (st, id, name, nums) => `<tr><td><img alt="${st}"></td><td><img alt="Medium"></td><td>${id}</td><td>${name}</td><td></td><td><img alt="Very good"></td>${nums.map(n => `<td>${n}</td>`).join('')}</tr>`;
+  test('Jasná official lift table', () => {
+    const html = `<table id="lanovky_table"><thead><tr><th colspan="4">Chairlifts, ski lifts</th><th>Length<br/>(m)</th></tr></thead><tbody>
+      ${liftRow('Closed', 'A1', 'Priehyba - Chopok', [2130, 655, 1349, 2004, 2480])}${liftRow('Open', 'A5', 'Krupová - Kosodrevina', [1212, 404, 1084, 1488, 2800])}</tbody></table>`;
+    assert.deepEqual(parseTmrLifts(html).map(l => ({ ...l })), [
+      { n: 'A1 Priehyba - Chopok', st: 'closed', len: 2130, bot: 1349, top: 2004 },
+      { n: 'A5 Krupová - Kosodrevina', st: 'open', len: 1212, bot: 1084, top: 1488 }]);
+  });
+  test('Jasná official slope table', () => {
+    const html = `<table>${slopeRow('Open', '1', 'Petra Vlhová', [60, 2070, 400, 1650, 1250])}${slopeRow('Closed', '1a', 'Vrcholová Chopok - Luková', [0, 1300, 354, 2004, 1650])}</table>`;
+    assert.deepEqual(parseTmrSlopes(html).map(x => ({ ...x })), [{ id: '1', n: 'Petra Vlhová', st: 'open', len: 2070 }, { id: '1a', n: 'Vrcholová Chopok - Luková', st: 'closed', len: 1300 }]);
   });
   test('Intermaps feed: lifts and open km', () => {
     const j = {

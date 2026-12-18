@@ -104,6 +104,36 @@ describe('forecast wind vs what the resort reports (Stuhleck, 18 Dec 2026)', () 
   });
 });
 
+describe('Jasná with its own lift-by-lift status (18 Dec 2026: summit lifts shut)', () => {
+  const L = (st, n) => ({ n, st, top: 2004, bot: 1349 });
+  const im = { lifts: [L('closed', 'A1 Priehyba - Chopok'), L('closed', 'A2 Kosodrevina - Chopok'), L('closed', 'A3 Grand - Brhliská'), L('open', 'A5 Krupová - Kosodrevina'), L('open', 'B2 Záhradky - Priehyba'), L('open', 'B3 Biela Púť - Koliesko'), L('open', 'B6 Srdiečko - Kosodrevina')], kmOpen: 17.3, kmTotal: 52.1, liftsOpen: 4, liftsTotal: 7 };
+  test('summit lifts reported closed: shown as closed, km from the open slopes only', async () => {
+    const ctx = await run({ storage: { skip: only('jasna'), day: 0 }, live: live({ jasna: { ...sr({ kmOpen: 26, kmTotal: 52.1, reportDate: '16 Dec 2026' }), im } }) });
+    const c = cards(ctx)[0];
+    assert.ok(c.chips.includes('A1 Funitel Priehyba–Chopok (north, wind-resistant) closed now (resort report)'), c.chips.join(' | '));
+    assert.ok(c.chips.includes('A2 Kosodrevina–Chopok (south) closed now (resort report)'));
+    assert.match(c.sub, /~17.3 of 52.1 km skiable/, 'uses the live lift-by-lift km, not the 2-day-old snow report');
+    assert.ok(c.chips.some(t => t.startsWith('open now: 17.3 of 52.1 km, 4/7 lifts')));
+    ctx.close();
+  });
+});
+
+describe('no current report', () => {
+  test('never claims the whole resort: half the km and a clear warning', async () => {
+    const ctx = await run({ storage: { skip: only('jasna') }, live: null });
+    const c = cards(ctx)[0];
+    assert.match(c.sub, /~2[0-9](\.\d)? of 49 km skiable/, c.sub);
+    assert.ok(c.chips.includes('no current lift report – check the resort before driving'));
+    ctx.close();
+  });
+  test('an old (but not stale) report says how old it is', async () => {
+    const lv = { ...live({ jasna: sr() }), at: new Date(Date.now() - 5 * 3600e3).toISOString() };
+    const ctx = await run({ storage: { skip: only('jasna') }, live: lv });
+    assert.ok(cards(ctx)[0].chips.some(t => /^lift report from \d\d:\d\d – may be out of date/.test(t)));
+    ctx.close();
+  });
+});
+
 describe('live resort reports', () => {
   test('a resort that reports itself closed is hidden from the ranking', async () => {
     const ctx = await run({ storage: { skip: only('jasna', 'donovaly', 'ruzomberok') }, live: live({ jasna: sr(), donovaly: sr(), ruzomberok: sr({ open: false, statusText: 'Ski resort closed', kmOpen: 0, liftsOpen: 0 }) }) });

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 export const RESORTS = {
   matra:      { sr: ['matraszentistvan', 'matra-ski-park-matraszentistvan', 'skipark-matraszentistvan', 'matrapark-matraszentistvan'] },
   donovaly:   { sr: ['donovaly-park-snow'] },
-  jasna:      { sr: ['jasna-nizke-tatry-chopok'] },
+  jasna:      { sr: ['jasna-nizke-tatry-chopok'], tmr: 'jasna' },
   ruzomberok: { sr: ['malino-brdo-ruzomberok'] },
   vratna:     { sr: ['vratna'] },
   strbske:    { sr: ['strbske-pleso'] },
@@ -54,6 +54,40 @@ async function skiresort(slugs) {
   }
   throw new Error('no skiresort.info page for ' + slugs.join(', '));
 }
+// Jasná's own live tables (the data behind jasna.sk's "Lifts and slopes operation" page): every lift and slope, open or closed.
+const cellsOf = tr => [...tr.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map(m => ({
+  text: m[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(),
+  alts: [...m[1].matchAll(/(?:alt|title)="([^"]*)"/g)].map(a => a[1])
+}));
+const stateOf = cells => { const a = cells.flatMap(c => c.alts).join(' ').toLowerCase(); return /\bclosed\b|zatvoren/.test(a) ? 'closed' : /\bopen\b|otvoren/.test(a) ? 'open' : null; };
+export function parseTmrLifts(html) {
+  const out = [];
+  for (const tr of html.split(/<tr[\s>]/).slice(1)) {
+    const c = cellsOf('<tr>' + tr), code = c.find(x => /^[ABC]\d{1,2}$/.test(x.text))?.text;
+    if (!code) continue;
+    const i = c.findIndex(x => x.text === code), nums = c.slice(i + 2).map(x => num(x.text)).filter(v => v != null);
+    out.push({ n: `${code} ${c[i + 1]?.text || ''}`.trim(), st: stateOf(c), len: nums[0] ?? null, bot: nums[2] ?? null, top: nums[3] ?? null });
+  }
+  return out;
+}
+export function parseTmrSlopes(html) {
+  const out = [];
+  for (const tr of html.split(/<tr[\s>]/).slice(1)) {
+    const c = cellsOf('<tr>' + tr), i = c.findIndex(x => /^\d{1,2}[a-d]?$/.test(x.text));
+    if (i < 0) continue;
+    const nums = c.slice(i + 2).map(x => num(x.text)).filter(v => v != null);   // snow, length, elevation, start, finish
+    out.push({ id: c[i].text, n: c[i + 1]?.text || '', st: stateOf(c), len: nums.length >= 4 ? nums[nums.length - 4] : 0 });
+  }
+  return out;
+}
+async function tmr(site) {
+  const get = async kind => { const r = await fetch(`https://laravel.jasna.sk/api/${site}/${kind}?lang=en`, { headers: { ...UA, origin: 'https://www.jasna.sk', referer: 'https://www.jasna.sk/' } }); if (!r.ok) throw new Error(`tmr ${kind} ${r.status}`); return r.text(); };
+  const lifts = parseTmrLifts(await get('lanovky')), slopes = parseTmrSlopes(await get('snehove-zjazdovky'));
+  if (!lifts.length || !slopes.length) throw new Error('tmr: no rows parsed');
+  const km = a => Math.round(a.reduce((x, s) => x + s.len, 0) / 100) / 10;
+  return { lifts, kmOpen: km(slopes.filter(s => s.st === 'open')), kmTotal: km(slopes), liftsOpen: lifts.filter(l => l.st === 'open').length, liftsTotal: lifts.length };
+}
+
 // Parse an Intermaps lift/slope feed.
 export function parseIntermaps(j) {
   const ai = x => x.popup?.['additional-info'] || {};
@@ -74,6 +108,7 @@ for (const [id, src] of Object.entries(RESORTS)) {
   const rec = {};
   try { rec.sr = await skiresort(src.sr); } catch (e) { out.errors[id + ':sr'] = String(e.message || e); }
   if (src.im) { try { rec.im = await intermaps(src.im); } catch (e) { out.errors[id + ':im'] = String(e.message || e); } }
+  if (src.tmr) { try { rec.im = await tmr(src.tmr); } catch (e) { out.errors[id + ':tmr'] = String(e.message || e); } }   // official lift-by-lift status wins
   if (rec.sr || rec.im) out.resorts[id] = rec;
   await new Promise(r => setTimeout(r, 1500)); // be gentle with the sources
 }
