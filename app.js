@@ -130,6 +130,7 @@ function summarise(top, bot) {
     const botH = hrs.filter(i => (B.wind_gusts_10m[i] ?? 0) < 70 && (B.wind_speed_10m[i] ?? 0) < 50).length;
     const gustBot = hrs.map(i => B.wind_gusts_10m[i]).filter(v => v != null);
     const gustH = hrs.map(i => T.wind_gusts_10m[i] ?? null);
+    const windH = hrs.map(i => T.wind_speed_10m[i] ?? null);   // sustained wind: what lift limits are judged on
     // cold enough to make snow (≈ below −3 °C) at the bottom in the previous 7 days
     let cold = 0; for (let i = Math.max(0, i9 - 168); i < i9; i++) if ((B.temperature_2m[i] ?? 9) <= -3) cold++;
     const tTop = pick(T.temperature_2m), tBot = pick(B.temperature_2m);
@@ -145,7 +146,7 @@ function summarise(top, bot) {
     days[D] = {
       gust: gust.length ? Math.round(Math.max(...gust)) : null,
       wind: wind.length ? Math.round(wind.reduce((a, b) => a + b, 0) / wind.length) : null,
-      liftH, botH, gustH, cold, hrs: hrs.length, gustBot: gustBot.length ? Math.round(Math.max(...gustBot)) : null,
+      date: D, liftH, botH, gustH, windH, cold, hrs: hrs.length, gustBot: gustBot.length ? Math.round(Math.max(...gustBot)) : null,
       tMinTop: tTop.length ? Math.round(Math.min(...tTop)) : null,
       tMaxTop: tTop.length ? Math.round(Math.max(...tTop)) : null,
       tMaxBot: tBot.length ? Math.round(Math.max(...tBot)) : null,
@@ -186,8 +187,14 @@ function noSnow(r, d) {
   return (d.depthTop ?? 0) < 5 && (d.depthBot ?? 0) < 5 && (d.cold ?? 99) < 30;
 }
 // For each lift zone: is it running now (resort report), and what share of 9–16 will the wind allow?
+// Lift wind limits are judged on the model's sustained summit wind. Model gusts on summit grid points run far
+// higher than what lifts feel (Stuhleck, 18 Dec 2026: model gusts 102–130 km/h, every lift running at ~40 km/h wind).
+// Each zone's `g` is a gust-style limit; the sustained limit is 70% of it unless the zone sets `w`.
+const windLimit = z => z.w ?? Math.round(z.g * 0.7);
 function zonesOpen(r, d, L) {
-  const g = d.gustH || [], upper = r.t - (r.t - r.b) * .3;
+  const w = d.windH || [], upper = r.t - (r.t - r.b) * .3;
+  // Today, with a fresh resort report, the resort knows better than the forecast: lifts it reports running stay counted
+  const today = d.date === ymd(new Date()) && L && !L.closed;
   return r.z.map((z, zi) => {
     let now = null;
     if (L?.lifts?.length) {
@@ -196,9 +203,10 @@ function zonesOpen(r, d, L) {
         : zi === 0 ? L.lifts.filter(l => (l.top ?? 0) >= upper) : L.lifts.filter(l => !((l.top ?? 0) >= upper));
       if (ls.length) now = ls.some(l => l.st === 'open');
     }
-    const okH = g.length ? g.filter(v => v == null || v < z.g).length : d.hrs;
-    const shut = g.map((v, i) => v != null && v >= z.g ? SKI_H[i] : null).filter(v => v != null);
-    return { ...z, now, share: g.length ? okH / g.length : 1, shut };
+    const lim = windLimit(z);
+    const shut = w.map((v, i) => v != null && v >= lim ? SKI_H[i] : null).filter(v => v != null);
+    if (today && now !== false) return { ...z, now, lim, share: 1, shut: [], overruled: shut };
+    return { ...z, now, lim, share: w.length ? 1 - shut.length / w.length : 1, shut, overruled: [] };
   });
 }
 function score(r, d) {
@@ -242,13 +250,14 @@ function reasons(r, d, x) {
   }
   for (const z of x.zs) if (z.now === false && r.z.length > 1) bad.push(`${z.n} closed now (resort report)`);
   const windy = x.zs.filter(z => z.now !== false && z.share < 1);
+  const wmax = Math.round(Math.max(0, ...(d.windH || []).filter(v => v != null)));
   for (const z of windy) {
-    // list the hours the lift should still run, instead of a misleading first–last span
-    const run = SKI_H.filter(hh => !z.shut.includes(hh)), peak = Math.max(...(d.gustH || []).filter(v => v != null));
+    const run = SKI_H.filter(hh => !z.shut.includes(hh));
     const when = !run.length ? 'all day' : z.shut.length <= run.length ? runs(z.shut).join(', ') : 'most of the day – possible ' + runs(run).join(', ');
-    bad.push(`${z.n}: likely stopped by wind ${when} (gusts up to ${Math.round(peak)} km/h, limit ~${z.g})`);
+    bad.push(`${z.n}: likely stopped by wind ${when} (wind up to ${wmax} km/h, limit ~${z.lim})`);
   }
-  if (!windy.length && d.gust != null) good.push(d.gust <= 40 ? `calm (gusts ${d.gust} km/h)` : `gusts ${d.gust} km/h – lifts should run`);
+  if (x.zs.some(z => z.overruled.length)) bad.push(`strong wind forecast (up to ${wmax} km/h) – the resort reports its lifts running now`);
+  else if (!windy.length && d.windH) good.push(wmax <= 25 ? `calm (wind ${wmax} km/h)` : `wind ${wmax} km/h – lifts should run`);
   if (x.kmTot < 8) bad.push(`small area (${x.kmTot} km) – fine for a 1–2 h session, not a full day`);
   if (x.fresh >= 5) good.push(`~${Math.round(x.fresh)} cm fresh snow`);
   if (d.rain > 1) bad.push(`rain ${d.rain} mm`);

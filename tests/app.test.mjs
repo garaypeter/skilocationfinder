@@ -13,12 +13,13 @@ test.after(closeAll);
 const RES_IDS = ['matra', 'donovaly', 'jasna', 'ruzomberok', 'vratna', 'strbske', 'lomnica', 'stuhleck', 'monich', 'maribor', 'rogla', 'kope', 'weinebene', 'klippitz', 'petzen', 'krvavec', 'gerlitzen', 'bkk', 'turrach', 'kgora', 'nassfeld'];
 const only = (...ids) => Object.fromEntries(RES_IDS.filter(i => !ids.includes(i)).map(i => [i, 1]));
 const live = (resorts) => ({ at: new Date().toISOString(), resorts, errors: {} });
-const gusty = (g, hours = [9, 10, 11, 12, 13, 14, 15, 16]) => (id, which) => (D, h, off) => (which === 'top' && off === 1 && hours.includes(h) ? { gust: g } : {});
+// summit wind w (km/h) on day +1 (or `day`); model gusts run ~2.5x higher on summits, as on 18 Dec 2026 at Stuhleck
+const windy = (w, hours = [9, 10, 11, 12, 13, 14, 15, 16], day = 1) => (id, which) => (D, h, off) => (which === 'top' && off === day && hours.includes(h) ? { wind: w, gust: Math.round(w * 2.5) } : {});
 async function run(opts) { const ctx = await loadApp(opts); await ctx.T.update(); return ctx; }
 
 describe('Jasná wind model (A1 Funitel vs A2 Kosodrevina–Chopok)', () => {
-  test('72 km/h summit gusts: A2 stopped all day, A1 keeps running', async () => {
-    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: gusty(72), live: live({ jasna: sr({ kmOpen: 26, kmTotal: 52.1 }) }) });
+  test('50 km/h summit wind: A2 stopped all day, A1 Funitel keeps running', async () => {
+    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: windy(50), live: live({ jasna: sr({ kmOpen: 26, kmTotal: 52.1 }) }) });
     const [c] = cards(ctx);
     assert.ok(c.chips.some(t => t.startsWith('A2 Kosodrevina–Chopok (south): likely stopped by wind all day')), c.chips.join(' | '));
     assert.ok(!c.chips.some(t => t.startsWith('A1')), 'A1 Funitel must not be reported as stopped at 72 km/h');
@@ -34,19 +35,19 @@ describe('Jasná wind model (A1 Funitel vs A2 Kosodrevina–Chopok)', () => {
     ctx.close();
   });
   test('wind window wording lists the hours the lift may still run', async () => {
-    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: gusty(72, [9, 10, 11, 12, 14, 15, 16]), live: live({ jasna: sr() }) });
+    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: windy(50, [9, 10, 11, 12, 14, 15, 16]), live: live({ jasna: sr() }) });
     const chip = cards(ctx)[0].chips.find(t => t.startsWith('A2'));
     assert.match(chip, /most of the day – possible 13:00–14:00/);
-    assert.match(chip, /limit ~60/);
+    assert.match(chip, /limit ~42/);
     ctx.close();
   });
   test('short gusty spell is reported as those hours, not "most of the day"', async () => {
-    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: gusty(72, [11, 12]), live: live({ jasna: sr() }) });
+    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: windy(50, [11, 12]), live: live({ jasna: sr() }) });
     assert.match(cards(ctx)[0].chips.find(t => t.startsWith('A2')), /stopped by wind 11:00–13:00/);
     ctx.close();
   });
   test('calm day: no zone reported as stopped', async () => {
-    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: gusty(40), live: live({ jasna: sr() }) });
+    const ctx = await run({ storage: { skip: only('jasna'), day: 1 }, weather: windy(20), live: live({ jasna: sr() }) });
     const c = cards(ctx)[0];
     assert.ok(!c.chips.some(t => /stopped by wind/.test(t)));
     assert.ok(c.chips.some(t => /lifts should run|calm/.test(t)));
@@ -58,8 +59,8 @@ describe('Stuhleck lift-by-lift status', () => {
   const imLifts = steinbach => ({ lifts: [
     { n: '[A] Stuhleckbahn', st: 'open', top: 1320, bot: 782 }, { n: '[D] Weißenelfbahn', st: 'open', top: 1639, bot: 1301 },
     { n: '[C] Steinbachalmbahn', st: steinbach, top: 1774, bot: 1355 }], kmOpen: 14, kmTotal: 25.9, liftsOpen: 3, liftsTotal: 3 });
-  test('Steinbachalm stops at 72 km/h, main slopes keep running', async () => {
-    const ctx = await run({ storage: { skip: only('stuhleck'), day: 1 }, weather: gusty(72), live: live({ stuhleck: { ...sr({ kmOpen: 14, kmTotal: 25.9 }), im: imLifts('open') } }) });
+  test('Steinbachalm stops at 50 km/h summit wind, main slopes keep running', async () => {
+    const ctx = await run({ storage: { skip: only('stuhleck'), day: 1 }, weather: windy(50), live: live({ stuhleck: { ...sr({ kmOpen: 14, kmTotal: 25.9 }), im: imLifts('open') } }) });
     const c = cards(ctx)[0];
     assert.ok(c.chips.some(t => t.startsWith('Steinbachalm: likely stopped by wind')));
     assert.match(c.zones.find(z => z.startsWith('Main')), /should run/);
@@ -67,13 +68,39 @@ describe('Stuhleck lift-by-lift status', () => {
   });
   test('Steinbachalm already closed by the resort: reported as closed, not counted twice', async () => {
     const L = s => live({ stuhleck: { ...sr({ kmOpen: 14, kmTotal: 25.9 }), im: imLifts(s) } });
-    const a = await run({ storage: { skip: only('stuhleck'), day: 1 }, weather: gusty(72), live: L('closed') });
+    const a = await run({ storage: { skip: only('stuhleck'), day: 1 }, weather: windy(50), live: L('closed') });
     const ca = cards(a)[0];
     assert.ok(ca.chips.includes('Steinbachalm closed now (resort report)'));
     assert.ok(!ca.chips.some(t => t.startsWith('Steinbachalm: likely stopped')));
     // with the zone already closed, the open km are all on the main slopes, which wind doesn't stop
     assert.match(ca.sub, /~14 of 25.9 km skiable/);
     a.close();
+  });
+});
+
+describe('forecast wind vs what the resort reports (Stuhleck, 18 Dec 2026)', () => {
+  const imOpen = { lifts: [{ n: '[A] Stuhleckbahn', st: 'open', top: 1320, bot: 782 }, { n: '[D] Weißenelfbahn', st: 'open', top: 1639, bot: 1301 }, { n: '[C] Steinbachalmbahn', st: 'open', top: 1774, bot: 1355 }], kmOpen: 18.7, kmTotal: 25.9, liftsOpen: 5, liftsTotal: 11 };
+  // the real model output that day: summit gusts 102–130 km/h, sustained 28–41 km/h; every main lift was running
+  const realDay = (off) => (id, which) => (D, h) => which === 'top' && h >= 9 && h <= 16 ? { wind: [28, 32, 39, 41, 41, 42, 40, 37][h - 9], gust: [104, 113, 125, 127, 130, 102, 102, 108][h - 9] } : {};
+  test('huge model gusts but moderate wind: no lift predicted closed', async () => {
+    const ctx = await run({ storage: { skip: only('stuhleck'), day: 1 }, weather: realDay(1), live: live({ stuhleck: { ...sr({ kmOpen: 18.7, kmTotal: 25.9 }), im: imOpen } }) });
+    const c = cards(ctx)[0];
+    assert.ok(!c.chips.some(t => /stopped by wind/.test(t)), c.chips.join(' | '));
+    assert.match(c.sub, /~18.7 of 25.9 km skiable/);
+    ctx.close();
+  });
+  test('today: lifts the resort reports running are trusted over a windy forecast', async () => {
+    const ctx = await run({ storage: { skip: only('stuhleck'), day: 0 }, weather: windy(80, undefined, 0), live: live({ stuhleck: { ...sr({ kmOpen: 18.7, kmTotal: 25.9 }), im: imOpen } }) });
+    const c = cards(ctx)[0];
+    assert.match(c.sub, /~18.7 of 25.9 km skiable/, 'all open km counted today');
+    assert.ok(c.chips.some(t => /strong wind forecast.*reports its lifts running now/.test(t)), 'but you are warned');
+    assert.ok(!c.chips.some(t => /stopped by wind/.test(t)));
+    ctx.close();
+  });
+  test('tomorrow: the same windy forecast does predict closures', async () => {
+    const ctx = await run({ storage: { skip: only('stuhleck'), day: 1 }, weather: windy(80), live: live({ stuhleck: { ...sr({ kmOpen: 18.7, kmTotal: 25.9 }), im: imOpen } }) });
+    assert.ok(cards(ctx)[0].chips.some(t => /Steinbachalm: likely stopped by wind/.test(t)));
+    ctx.close();
   });
 });
 
@@ -138,7 +165,7 @@ describe('weather and snow quality', () => {
     assert.ok(await scoreWith((D, h, off) => off === 0 && h >= 20 ? { snow: 3 } : {}) > await scoreWith(() => ({})));
   });
   test('the selected day uses that day\'s forecast', async () => {
-    const ctx = await run({ ...base, weather: gusty(90) });            // windy only on day +1
+    const ctx = await run({ ...base, weather: windy(90) });            // windy only on day +1
     const d1 = cards(ctx)[0].score;
     ctx.$$('#days button')[2].click();
     const d2 = cards(ctx)[0].score;
