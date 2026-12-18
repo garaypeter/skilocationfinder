@@ -1,0 +1,101 @@
+{
+ "rows": [
+  "Chairlifts, ski lifts Length (m) Elevation (m) Valley station (m a.s.l.) Top station (m a.s.l.) Capacity (person/h.) Wait time",
+  " A1 Priehyba - Chopok 2130 655 1349 2004 2480 - ",
+  " A2 Kosodrevina - Chopok 1433 516 1488 2004 2800 - ",
+  " A3 Grand - Brhliská (T5G SUPERJET) 1960 311 1111 1422 2400 - "
+ ],
+ "calls": [
+  {
+   "u": "https://www.jasna.sk/en/resort/resort-info/lifts-and-slopes",
+   "s": 200,
+   "ct": "text/html; charset=utf-8",
+   "cors": null,
+   "body": "<!DOCTYPE html>\n<html lang=\"en-US\">\n<head>\n\n<meta charset=\"utf-8\">\n<!-- \n\tby www.netsuccess.sk\n\n\tThis website is powered by TYPO3 - inspiring people to share!\n\tTYPO3 is a free open source Content Management Framework initially created by Kasper Skaarhoj and licensed under GNU/GPL.\n\tTYPO3 is copyright 1998-2026 of Kasper Skaarhoj. Extensions are copyright of their respective owners.\n\tInformation an"
+  },
+  {
+   "u": "https://www.jasna.sk/typo3temp/assets/compressed/merged-986dc6c02ca78eebab06a0d2808c5624.js?1793961988",
+   "s": 200,
+   "ct": "application/javascript",
+   "cors": null,
+   "body": "\nvar width_sm = 768;\r\nvar width_md = 1126;\r\nvar width_lg = 1200;\r\n\r\n$(function() {\r\n\r\n\t/*\r\n\t ViewPort na WindowsPhone\r\n\t */\r\n\tif (navigator.userAgent.match(/IEMobile\\/10\\.0/)) {\r\n\t\tvar msViewportStyle = document.createElement(\"style\");\r\n\t\tmsViewportStyle.appendChild(\r\n\t\t\tdocument.createTextNode(\r\n\t\t\t\t\"@-ms-viewport{width:auto!important}\"\r\n\t\t\t)\r\n\t\t);\r\n\t\tdocument.getElementsByTagName(\"head\")[0].\r\n\t\t"
+  },
+  {
+   "u": "https://www.jasna.sk/typo3temp/assets/compressed/merged-b0827890db60e86c0b156c7a96ada3b5.js?1702454605",
+   "s": 200,
+   "ct": "application/javascript",
+   "cors": null,
+   "body": "\n/*! jQuery v2.2.4 | (c) jQuery Foundation | jquery.org/license */\n!function(a,b){\"object\"==typeof module&&\"object\"==typeof module.exports?module.exports=a.document?b(a,!0):function(a){if(!a.document)throw new Error(\"jQuery requires a window with a document\");return b(a)}:b(a)}(\"undefined\"!=typeof window?window:this,function(a,b){var c=[],d=a.document,e=c.slice,f=c.concat,g=c.push,h=c.indexOf,i={}"
+  },
+  {
+   "u": "https://www.jasna.sk/typo3temp/assets/compressed/merged-c7075773a67405a531ed0b0ca0b7a664.js?1702455004",
+   "s": 200,
+   "ct": "application/javascript",
+   "cors": null,
+   "body": "\n/*! fancyBox v2.1.5 fancyapps.com | fancyapps.com/fancybox/#license */\n(function(r,G,f,v){var J=f(\"html\"),n=f(r),p=f(G),b=f.fancybox=function(){b.open.apply(this,arguments)},I=navigator.userAgent.match(/msie/i),B=null,s=G.createTouch!==v,t=function(a){return a&&a.hasOwnProperty&&a instanceof f},q=function(a){return a&&\"string\"===f.type(a)},E=function(a){return q(a)&&0<a.indexOf(\"%\")},l=function(a"
+  },
+  {
+   "u": "https://www.jasna.sk/typo3conf/ext/tmr/Resources/Public/Fonts/flexi/icomoon.ttf?99nco2",
+   "s": 200,
+   "ct": "application/octet-stream",
+   "cors": null,
+   "body": ""
+  },
+  {
+   "u": "https://laravel.jasna.sk/?lang=en&site=jasna&v=341",
+   "s": 200,
+   "ct": "text/html; charset=UTF-8",
+   "cors": "https://www.jasna.sk",
+   "body": ""
+  },
+  {
+   "u": "https://laravel.jasna.sk/api/jasna/lanovky?lang=en",
+   "s": 200,
+   "ct": "text/html; charset=UTF-8",
+   "cors": "https://www.jasna.sk",
+   "body": "<table class=\"contenttable table_api\" id=\"lanovky_table\">\r\n\t<thead>\r\n\t<tr>\r\n\t\t<th colspan=\"4\">Chairlifts, ski lifts</th>\r\n\t\t<th>Length<br/>(m)</th>\r\n\t\t<th>Elevation<br/>(m)</th>\r\n\t\t<th>Valley station<br/>(m&nbsp;a.s.l.)</th>\r\n\t\t<th>Top station<br/>(m&nbsp;a.s.l.)</th>\r\n\t\t<th>Capacity<br/>(person/h.)</th>\r\n\t\t\t\t\t<th>Wait time</th>\r\n\t\t\t</tr>\r\n\t</thead>\r\n\t<tbody>\r\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t<tr id=\"item_1001\">\r\n\t\t"
+  },
+  {
+   "u": "https://laravel.jasna.sk/api/jasna/snehove-zjazdovky?lang=en",
+   "s": 200,
+   "ct": "text/html; charset=UTF-8",
+   "cors": "https://www.jasna.sk",
+   "body": "<table class=\"contenttable table_api\" id=\"zjazdovky_table\">\r\n\t<thead>\r\n\t<tr>\r\n\t\t<th colspan=\"5\">Slope/skiroads</th>\r\n\t\t<th>Snow<br/>conditions</th>\r\n\t\t<th>Snow<br/>(cm)</th>\r\n\t\t<th>Length<br/>(m)</th>\r\n\t\t<th width=\"70\">Elevation<br/>(m)</th>\r\n\t\t<th>Start<br/>(m&nbsp;a.s.l.)</th>\r\n\t\t<th>Finish<br/>(m&nbsp;a.s.l.)</th>\r\n\t</tr>\r\n\t</thead>\r\n\t<tbody>\r\n\t\t\t\t\t\t\t\t<tr id=\"item_1307\">\r\n\t\t<td class=\"stav stat"
+  },
+  {
+   "u": "https://openreplay.gopass.travel/script/18.2.0/openreplay.js",
+   "s": 200,
+   "ct": "application/javascript",
+   "cors": null,
+   "body": "!function(){\"use strict\";class t{constructor(){this.lastTs=0,this.lastSuffix=1,this.backDict={},this.getKey=t=>{let e=!1;const s=`__${t}`;if(!this.backDict[s]){e=!0;const t=Date.now()%10**11;let i=t;i===this.lastTs?(i=1e4*i+this.lastSuffix,this.lastSuffix+=1):this.lastSuffix=1,this.backDict[s]=i,this.lastTs=t}return[this.backDict[s],e]}}}class e{constructor(e){this.sendSetAttribute=(t,e,s)=>{if(th"
+  },
+  {
+   "u": "blob:https://www.jasna.sk/bdee95a0-fce7-4917-be16-7dd2c59991a1",
+   "s": 200,
+   "ct": "text/javascript",
+   "cors": null,
+   "body": ""
+  },
+  {
+   "u": "https://openreplay.gopass.travel/ingest/v1/web/start",
+   "s": 200,
+   "ct": "application/json",
+   "cors": "*",
+   "body": "{\"timestamp\":0,\"startTimestamp\":1797587635470,\"delay\":785,\"token\":\"vk4aa7opu728.lt.mxsxjw26.GxGFEP2e9BuZNEn7QWYLtvqQtJUujnxntmrQm5UbxTFH\",\"userUUID\":\"b22ff886-ee90-4c0a-9ca8-ea6584da7133\",\"userOS\":\"Linux\",\"userDevice\":\"\",\"userBrowser\":\"HeadlessChrome\",\"userCountry\":\"US\",\"userState\":\"Iowa\",\"userCity\":\"Des Moines\",\"sessionID\":\"4153831239210993728\",\"projectID\":\"2\",\"beaconSizeLimit\":1000000,\"compressi"
+  },
+  {
+   "u": "https://openreplay.gopass.travel/ingest/v1/web/tags",
+   "s": 200,
+   "ct": "application/json",
+   "cors": "*",
+   "body": "{\"tags\":[]}"
+  },
+  {
+   "u": "https://openreplay.gopass.travel/ingest/v1/web/i?batch=0_1_156970_kno&split=526315",
+   "s": 200,
+   "ct": "",
+   "cors": "*",
+   "body": ""
+  }
+ ]
+}
