@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadApp, location, day } from './helpers.mjs';
 import { closeAll } from './helpers.mjs';
 test.after(closeAll);
-import { RESORTS, parseSkiresort, parseIntermaps, parseTmrLifts, parseTmrSlopes } from '../tools/collect.mjs';
+import { RESORTS, parseSkiresort, parseIntermaps, parseTmrLifts, parseTmrSlopes, reachableKm } from '../tools/collect.mjs';
 
 const ctx = await loadApp();
 const { RES0, DRIVE0, SKI_H, summarise, runs, esc } = ctx.T;
@@ -80,6 +80,14 @@ describe('status collector parsers', () => {
   test('Jasná official slope table', () => {
     const html = `<table>${slopeRow('Open', '1', 'Petra Vlhová', [60, 2070, 400, 1650, 1250])}${slopeRow('Closed', '1a', 'Vrcholová Chopok - Luková', [0, 1300, 354, 2004, 1650])}</table>`;
     assert.deepEqual(parseTmrSlopes(html).map(x => ({ ...x })), [{ id: '1', n: 'Petra Vlhová', st: 'open', len: 2070 }, { id: '1a', n: 'Vrcholová Chopok - Luková', st: 'closed', len: 1300 }]);
+  });
+  test('reachable km: only slopes reachable through open lifts count', () => {
+    // tiny stand-in for the planner engine: lift L1 serves run r1, lift L2 serves r2
+    const engine = `module.exports = { LIFTS: [{ id: 'L1', from: 'a' }, { id: 'L2', from: 'b' }], RUNS: [{ id: 'r1', len: 1000 }, { id: 'r2', len: 2500 }],
+      plan: (c, st) => ({ avail: c.from === 'a' && st.lifts.L1 && st.runs.r1 ? ['r1'] : c.from === 'b' && st.lifts.L2 && st.runs.r2 ? ['r2'] : [] }) };`;
+    const slopes = [{ id: 'r1', st: 'open' }, { id: 'r2', st: 'open' }];
+    assert.equal(reachableKm(engine, [{ n: 'L1 x', st: 'open' }, { n: 'L2 y', st: 'closed' }], slopes), 1);
+    assert.equal(reachableKm(engine, [{ n: 'L1 x', st: 'open' }, { n: 'L2 y', st: 'open' }], slopes), 3.5);
   });
   test('Intermaps feed: lifts and open km', () => {
     const j = {

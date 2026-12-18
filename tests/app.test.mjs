@@ -118,6 +118,15 @@ describe('Jasná with its own lift-by-lift status (18 Dec 2026: summit lifts shu
   });
 });
 
+test('Jasná: reachable km used, with the listed-open figure shown for comparison', async () => {
+  const im = { lifts: [{ n: 'A1 Priehyba - Chopok', st: 'closed' }, { n: 'A5 Krupová - Kosodrevina', st: 'open' }], kmOpen: 12, kmListed: 33.2, reachable: true, kmTotal: 52.8, liftsOpen: 5, liftsTotal: 21 };
+  const ctx = await run({ storage: { skip: only('jasna'), day: 0 }, live: live({ jasna: { ...sr(), im } }) });
+  const c = cards(ctx)[0];
+  assert.match(c.sub, /~12 of 52.8 km skiable/);
+  assert.ok(c.chips.includes('open now: 12 km reachable with the lifts running (33.2 of 52.8 km listed open), 5/21 lifts'), c.chips.join(' | '));
+  ctx.close();
+});
+
 describe('no current report', () => {
   test('never claims the whole resort: half the km and a clear warning', async () => {
     const ctx = await run({ storage: { skip: only('jasna') }, live: null });

@@ -44,6 +44,14 @@ describe('live sources', { skip }, () => {
     assert.ok(rec.lifts.every(l => ['open', 'closed', 'in_preparation', 'unknown'].includes(l.st) || l.st), 'statuses present');
   });
 
+  test('Jasná official lift and slope tables still parse (collector source)', async () => {
+    const { parseTmrLifts, parseTmrSlopes } = await import('../tools/collect.mjs');
+    const h = { origin: 'https://www.jasna.sk', referer: 'https://www.jasna.sk/' };
+    const lifts = parseTmrLifts(await (await fetch('https://laravel.jasna.sk/api/jasna/lanovky?lang=en', { headers: h })).text());
+    const slopes = parseTmrSlopes(await (await fetch('https://laravel.jasna.sk/api/jasna/snehove-zjazdovky?lang=en', { headers: h })).text());
+    assert.ok(lifts.length >= 18 && lifts.some(l => l.n.startsWith('A1')) && lifts.every(l => l.st), 'lifts with open/closed');
+    assert.ok(slopes.length >= 35 && slopes.reduce((a, s) => a + s.len, 0) > 40000, 'slopes with lengths');
+  });
   test('the status job is running and covers most resorts', async () => {
     const r = await fetch('https://raw.githubusercontent.com/garaypeter/skilocationfinder/status/status.json');
     assert.equal(r.status, 200);

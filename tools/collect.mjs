@@ -2,6 +2,7 @@
 // Runs in GitHub Actions every 30 minutes; the app reads the result from the `status` branch.
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 
 // sr = skiresort.info slugs to try (first that works wins); im = Intermaps feed slug (lift-by-lift status)
 export const RESORTS = {
@@ -80,12 +81,32 @@ export function parseTmrSlopes(html) {
   }
   return out;
 }
+// "Open" on Jasná's slope list doesn't mean reachable: with the summit lifts shut most open slopes can't be skied.
+// Count only slopes reachable through open lifts, using the lift-and-run network from the Jasná planner (same author).
+export function reachableKm(engineSrc, lifts, slopes) {
+  const module = { exports: {} };
+  vm.runInNewContext(engineSrc, { module });
+  const E = module.exports;
+  const open = new Set(lifts.filter(l => l.st === 'open').map(l => l.n.split(' ')[0]));
+  const st = { open: '00:00', close: '23:59', lifts: Object.fromEntries(E.LIFTS.map(l => [l.id, open.has(l.id)])), runs: Object.fromEntries(slopes.map(s => [s.id, s.st === 'open'])) };
+  const ids = new Set();
+  for (const l of E.LIFTS.filter(l => open.has(l.id)))
+    for (const id of E.plan({ start: 'KRU', from: l.from, area: 'X', speed: 22, queue: 3, lw: 0.8, depth: 1, t0: 600, end: 900, routeOnly: true }, st).avail) ids.add(id);
+  const lens = Object.fromEntries(E.RUNS.map(r => [r.id, r.len]));
+  return Math.round([...ids].reduce((a, id) => a + (lens[id] || 0), 0) / 100) / 10;
+}
 async function tmr(site) {
   const get = async kind => { const r = await fetch(`https://laravel.jasna.sk/api/${site}/${kind}?lang=en`, { headers: { ...UA, origin: 'https://www.jasna.sk', referer: 'https://www.jasna.sk/' } }); if (!r.ok) throw new Error(`tmr ${kind} ${r.status}`); return r.text(); };
   const lifts = parseTmrLifts(await get('lanovky')), slopes = parseTmrSlopes(await get('snehove-zjazdovky'));
   if (!lifts.length || !slopes.length) throw new Error('tmr: no rows parsed');
   const km = a => Math.round(a.reduce((x, s) => x + s.len, 0) / 100) / 10;
-  return { lifts, kmOpen: km(slopes.filter(s => s.st === 'open')), kmTotal: km(slopes), liftsOpen: lifts.filter(l => l.st === 'open').length, liftsTotal: lifts.length };
+  const listed = km(slopes.filter(s => s.st === 'open'));
+  let reach = null;
+  if (site === 'jasna') {
+    const r = await fetch('https://raw.githubusercontent.com/garaypeter/jasna-planner/main/engine.js');
+    if (r.ok) reach = reachableKm(await r.text(), lifts, slopes);
+  }
+  return { lifts, kmOpen: reach ?? listed, kmListed: listed, reachable: reach != null, kmTotal: km(slopes), liftsOpen: lifts.filter(l => l.st === 'open').length, liftsTotal: lifts.length };
 }
 
 // Parse an Intermaps lift/slope feed.
