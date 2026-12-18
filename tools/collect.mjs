@@ -3,6 +3,7 @@
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 
 // sr = skiresort.info slugs to try (first that works wins); im = Intermaps feed slug (lift-by-lift status)
 export const RESORTS = {
@@ -145,6 +146,38 @@ async function intermaps(slug) {
   return parseIntermaps(await r.json());
 }
 
+// Resort positions and lift altitudes come from the app itself (RES0 in app.js), so there is one list to maintain.
+export function resortsFromApp(src = readFileSync(new URL('../app.js', import.meta.url), 'utf8')) {
+  return [...src.matchAll(/\{ id: '([a-z]+)',\s+name: '[^']*',\s+c: '[A-Z]*', lat: ([\d.]+), lon: ([\d.]+), b: (\d+),\s*t: (\d+)/g)]
+    .map(m => ({ id: m[1], lat: +m[2], lon: +m[3], b: +m[4], t: +m[5], mid: Math.round((+m[4] + +m[5]) / 2) }));
+}
+// Forecast at mid-mountain and summit for yesterday..+2 days: what the app scores on, and what gets logged against lift status.
+export async function forecast(list) {
+  const pts = list.flatMap(r => [[r, 'mid', r.mid], [r, 'top', r.t]]);
+  const q = new URLSearchParams({ latitude: pts.map(p => p[0].lat).join(','), longitude: pts.map(p => p[0].lon).join(','), elevation: pts.map(p => p[2]).join(','),
+    hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,rain,snowfall', past_days: '1', forecast_days: '3', timezone: 'Europe/Budapest', wind_speed_unit: 'kmh' });
+  const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q);
+  if (!r.ok) throw new Error('open-meteo ' + r.status);
+  const j = await r.json(), out = {};
+  pts.forEach(([res, lvl], i) => {
+    const h = j[i].hourly;
+    (out[res.id] ||= { time: h.time })[lvl] = { wind: h.wind_speed_10m, gust: h.wind_gusts_10m, dir: h.wind_direction_10m, temp: h.temperature_2m, rain: h.rain, snow: h.snowfall };
+  });
+  return out;
+}
+// One observation per resort per run: lift states now + the forecast wind for this hour. Feeds tools/calibrate.mjs.
+export function observations(out, wx, now = new Date()) {
+  const hh = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false }).format(now).replace(' ', 'T') + ':00';
+  const rows = [];
+  for (const [id, rec] of Object.entries(out.resorts)) {
+    const w = wx?.[id], i = w ? w.time.indexOf(hh) : -1, lifts = rec.im?.lifts;
+    if (i < 0 || !lifts?.length) continue;
+    rows.push({ at: out.at, hour: hh, id, mid: { gust: w.mid.gust[i], wind: w.mid.wind[i], dir: w.mid.dir[i] }, top: { gust: w.top.gust[i], wind: w.top.wind[i], dir: w.top.dir[i] },
+      lifts: lifts.map(l => [l.n, l.st]) });
+  }
+  return rows;
+}
+
 export async function collect() {
 const out = { at: new Date().toISOString(), resorts: {}, errors: {} };
 for (const [id, src] of Object.entries(RESORTS)) {
@@ -155,7 +188,9 @@ for (const [id, src] of Object.entries(RESORTS)) {
   if (rec.sr || rec.im) out.resorts[id] = rec;
   await new Promise(r => setTimeout(r, 1500)); // be gentle with the sources
 }
-await writeFile('status.json', JSON.stringify(out));
+try { out.wx = await forecast(resortsFromApp()); } catch (e) { out.errors.forecast = String(e.message || e); }
+  await writeFile('status.json', JSON.stringify(out));
+  await writeFile('observations.jsonl', observations(out, out.wx).map(o => JSON.stringify(o)).join('\n'));
 console.log(Object.keys(out.resorts).length, 'resorts;', Object.keys(out.errors).length, 'errors', out.errors);
   return out;
 }

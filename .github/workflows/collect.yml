@@ -1,10 +1,10 @@
 name: collect resort status
 on:
   schedule:
-    - cron: '*/30 4-20 * * *'   # every 30 min, about 05:00–21:30 Budapest time
+    - cron: '*/30 4-20 * * *'   # every 30 min, about 05:00–21:30 Budapest time (GitHub may delay or skip these)
   push:
     branches: [main]
-    paths: ['tools/collect.mjs', '.github/workflows/collect.yml']
+    paths: ['tools/collect.mjs', 'tools/calibrate.mjs', '.github/workflows/collect.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,11 +18,21 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tools/collect.mjs
-      - name: Publish to the status branch (single commit, no history)
+      - name: Append this run's observations to the history branch
         run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code "$url" history >/dev/null; then git clone -q --depth 1 -b history "$url" /tmp/hist; else mkdir /tmp/hist && cd /tmp/hist && git init -q -b history && git remote add origin "$url" && cd -; fi
+          mkdir -p /tmp/hist/obs
+          if [ -s observations.jsonl ]; then cat observations.jsonl >> /tmp/hist/obs/$(TZ=Europe/Budapest date +%F).jsonl; echo >> /tmp/hist/obs/$(TZ=Europe/Budapest date +%F).jsonl; fi
+          cd /tmp/hist && git add -A && (git commit -qm "obs $(date -u +%FT%TZ)" && git push -q origin history) || true
+      - name: Re-learn lift wind limits and publish to the status branch
+        run: |
+          node tools/calibrate.mjs /tmp/hist/obs > calibration.json
+          node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('status.json'));s.cal=JSON.parse(fs.readFileSync('calibration.json'));fs.writeFileSync('status.json',JSON.stringify(s))"
           mkdir /tmp/out && cp status.json /tmp/out/ && cd /tmp/out
           git init -q -b status
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add status.json && git commit -qm "status $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" status
