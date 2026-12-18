@@ -2,6 +2,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadApp, location, day } from './helpers.mjs';
+import { calibrate } from '../tools/calibrate.mjs';
+import { observations, resortsFromApp } from '../tools/collect.mjs';
 import { closeAll } from './helpers.mjs';
 test.after(closeAll);
 import { RESORTS, parseSkiresort, parseIntermaps, parseTmrLifts, parseTmrSlopes, reachable } from '../tools/collect.mjs';
@@ -105,6 +107,29 @@ describe('status collector parsers', () => {
     assert.equal(r.kmOpen, 2.4); assert.equal(r.kmTotal, 4);
     assert.deepEqual(r.lifts[0], { n: '[C] Steinbachalmbahn', st: 'open', top: 1774, bot: 1355, len: 1393, type: 'Chairlift' });
   });
+});
+
+describe('learning wind limits', () => {
+  const obs = (hour, gust, st) => ({ hour: `2026-12-18T${String(hour).padStart(2, '0')}:00`, id: 'jasna', mid: { gust }, lifts: [['A2 x', st], ['A4 x', 'closed'], ['A5 x', 'open']] });
+  const rows = [[9, 40, 'open'], [10, 50, 'open'], [11, 58, 'open'], [12, 62, 'closed'], [13, 70, 'closed'], [14, 75, 'closed'], [15, 45, 'open'], [8, 90, 'open'], [16, 99, 'closed']].map(r => obs(...r));
+  const cal = calibrate(rows).jasna;
+  test('finds the gust that separates running from stopped', () => assert.equal(cal['A2 x'].limit, 62));
+  test('ignores hours outside 9–16', () => assert.equal(cal['A2 x'].n, 7));
+  test('a lift never seen running is not learned from (closed for other reasons)', () => assert.equal(cal['A4 x'], undefined));
+  test('a lift only seen running gives okUpTo, no limit', () => { assert.equal(cal['A5 x'].okUpTo, 75); assert.equal(cal['A5 x'].limit, undefined); });
+  test('too few or contradictory observations: no limit', () => {
+    const mixed = [[9, 40, 'closed'], [10, 80, 'open'], [11, 45, 'closed'], [12, 85, 'open'], [13, 50, 'closed'], [14, 90, 'open']].map(r => obs(...r));
+    assert.equal(calibrate(mixed).jasna['A2 x'].limit, undefined);
+  });
+  test('observations pair this hour\'s forecast with the lift states', () => {
+    const now = new Date('2026-12-18T10:20:00Z');           // 11:20 Budapest
+    const time = ['2026-12-18T10:00', '2026-12-18T11:00'];
+    const o = observations({ at: now.toISOString(), resorts: { jasna: { im: { lifts: [{ n: 'A1 x', st: 'closed' }] } } } },
+      { jasna: { time, mid: { gust: [70, 77], wind: [20, 25], dir: [190, 192] }, top: { gust: [60, 65], wind: [28, 30], dir: [190, 190] } } }, now);
+    assert.deepEqual(o[0].mid, { gust: 77, wind: 25, dir: 192 });
+    assert.deepEqual(o[0].lifts, [['A1 x', 'closed']]);
+  });
+  test('the collector reads every resort from the app', () => assert.equal(resortsFromApp().length, RES0.length));
 });
 
 test.after(() => ctx.close());

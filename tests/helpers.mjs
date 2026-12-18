@@ -53,7 +53,7 @@ export async function loadApp({ storage = {}, weather = () => () => ({}), live =
       if (meteo) return { ok: meteo.status < 400, status: meteo.status, json: async () => meteo.body, clone() { return this; } };
       const q = new URL(u).searchParams, lat = q.get('latitude').split(',').map(Number), lon = q.get('longitude').split(',').map(Number), el = q.get('elevation').split(',').map(Number);
       const R = T.RES0;
-      const body = lat.map((la, i) => { const r = R.find(x => Math.abs(x.lat - la) < 1e-6 && Math.abs(x.lon - lon[i]) < 1e-6); const which = el[i] === r?.t ? 'top' : 'bottom'; return location(weather(r?.id, which)); });
+      const body = lat.map((la, i) => { const r = R.find(x => Math.abs(x.lat - la) < 1e-6 && Math.abs(x.lon - lon[i]) < 1e-6); const which = el[i] === r?.t ? 'top' : el[i] === r?.b ? 'bottom' : 'mid'; return location(weather(r?.id, which)); });
       return { ok: true, status: 200, json: async () => body };
     }
     if (u.includes('geocoding-api')) return { ok: true, status: 200, json: async () => ({ results: [] }) };

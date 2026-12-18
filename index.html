@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -57,7 +57,7 @@
     <p>Forecasts come live from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, computed separately for each resort's top and bottom station altitude. The score (0–100) for the chosen day weighs:</p>
     <ul>
       <li><b>What's open (45%)</b> – live from each resort's report, collected every 30 minutes: open km of slopes, open lifts, snow depth. Austrian resorts also publish lift by lift. Resorts reporting themselves closed are hidden.</li>
-      <li><b>Wind</b> – the forecast's steady wind at the summit from 9:00 to 16:00 decides which lift zones will likely stop (e.g. Stuhleck's Steinbachalm around 46 km/h; Jasná's A2 Kosodrevina–Chopok around 42 km/h while the A1 Funitel keeps running to about 67 km/h). Forecast gusts on summits run far above what the lifts feel, so they're not used. <b>Today</b>, lifts the resort reports running are trusted over the forecast; you just get a warning.</li>
+      <li><b>Wind</b> – forecast <b>mid-mountain gusts</b> from 9:00 to 16:00 decide which lift zones will likely stop. They matched real closures far better than summit figures (on 18 Dec 2026 Stuhleck ran every lift through 130 km/h model summit gusts, while Jasná shut its top lifts at about 75–80 km/h mid-mountain gusts). Every data run logs the forecast next to which lifts actually ran, and each lift's limit is re-learned from that history; cards say whether a limit is learned or still an estimate. <b>Today</b>, lifts the resort reports running are trusted over the forecast.</li>
       <li><b>Snow quality (33%)</b> – fresh snow, rain, soft snow (bottom above +3 °C), icy refreeze after a thaw, bitter cold.</li>
       <li><b>Drive (15%)</b> and <b>visibility (7%)</b>.</li>
     </ul>
@@ -66,6 +66,6 @@
   <p class="note">Drive times from Budapest and Nagypáli are typical winter door-to-door times; from other places they are estimated from distance.</p>
 </section>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

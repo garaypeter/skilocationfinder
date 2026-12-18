@@ -21,14 +21,14 @@ const RES0 = [
   { id: 'matra',      name: 'Mátraszentistván',            c: 'HU', lat: 47.917, lon: 19.925, b: 740,  t: 925,  km: 4,   z: [{ n: 'All lifts', s: 1, g: 90 }] },
   { id: 'donovaly',   name: 'Donovaly',                    c: 'SK', lat: 48.880, lon: 19.225, b: 913,  t: 1361, km: 11,  z: Z(.5, 75, 'Nová hoľa (top)', 95, 'Záhradište and lower slopes') },
   { id: 'jasna',      name: 'Jasná Nízke Tatry (Chopok)',  c: 'SK', lat: 48.955, lon: 19.587, b: 940,  t: 2004, km: 49,  z: [
-      { n: 'A1 Funitel Priehyba–Chopok (north, wind-resistant)', s: .2, g: 95, m: '^A1\\b' },
-      { n: 'A2 Kosodrevina–Chopok (south)', s: .2, g: 60, m: '^A2\\b' },
-      { n: 'Lower north and south slopes', s: .6, g: 100, m: '^(A[3-6]|B\\d|C\\d)\\b' }] },
+      { n: 'A1 Funitel Priehyba–Chopok (north, wind-resistant)', s: .2, g: 95, gm: 72, m: '^A1\\b' },
+      { n: 'A2 Kosodrevina–Chopok (south)', s: .2, g: 60, gm: 65, m: '^A2\\b' },
+      { n: 'Lower north and south slopes', s: .6, g: 100, gm: 80, m: '^(A[3-6]|B\\d|C\\d)\\b' }] },
   { id: 'ruzomberok', name: 'Skipark Ružomberok',          c: 'SK', lat: 49.070, lon: 19.320, b: 600,  t: 1209, km: 11,  z: Z(.4, 75, 'Malinô Brdo top', 90, 'Gondola and lower slopes') },
   { id: 'vratna',     name: 'Vrátna Free Time Zone',       c: 'SK', lat: 49.210, lon: 19.050, b: 750,  t: 1500, km: 14,  z: Z(.4, 60, 'Chleb chairlift', 90, 'Paseky and lower slopes') },
   { id: 'strbske',    name: 'Štrbské Pleso',               c: 'SK', lat: 49.120, lon: 20.060, b: 1320, t: 1840, km: 12,  z: Z(.5, 70, 'Solisko upper') },
   { id: 'lomnica',    name: 'Tatranská Lomnica',           c: 'SK', lat: 49.170, lon: 20.280, b: 850,  t: 2190, km: 12,  z: Z(.3, 55, 'Lomnické sedlo', 85, 'Skalnaté pleso and lower') },
-  { id: 'stuhleck',   name: 'Stuhleck (Semmering)',        c: 'AT', lat: 47.580, lon: 15.790, b: 780,  t: 1774, km: 21,  z: [{ n: 'Steinbachalm', s: .3, g: 65, m: 'Steinbach' }, { n: 'Main slopes and express lifts', s: .7, g: 100 }] },
+  { id: 'stuhleck',   name: 'Stuhleck (Semmering)',        c: 'AT', lat: 47.580, lon: 15.790, b: 780,  t: 1774, km: 21,  z: [{ n: 'Steinbachalm', s: .3, g: 65, gm: 95, m: 'Steinbach' }, { n: 'Main slopes and express lifts', s: .7, g: 100, gm: 115 }] },
   { id: 'monich',     name: 'Mönichkirchen–Mariensee',     c: 'AT', lat: 47.510, lon: 16.030, b: 900,  t: 1450, km: 12,  z: Z(.4, 80) },
   { id: 'maribor',    name: 'Mariborsko Pohorje',          c: 'SI', lat: 46.530, lon: 15.600, b: 325,  t: 1327, km: 41,  z: Z(.6, 80) },
   { id: 'rogla',      name: 'Rogla',                       c: 'SI', lat: 46.450, lon: 15.330, b: 1050, t: 1517, km: 13,  z: Z(.4, 80) },
@@ -93,7 +93,7 @@ async function meteo(list, elevKey) {
   const q = new URLSearchParams({
     latitude: list.map(r => r.lat).join(','),
     longitude: list.map(r => r.lon).join(','),
-    elevation: list.map(r => r[elevKey]).join(','),
+    elevation: list.map(r => elevKey === 'mid' ? Math.round((r.b + r.t) / 2) : r[elevKey]).join(','),
     hourly: HOURLY, past_days: '7', forecast_days: '4', timezone: 'Europe/Budapest', wind_speed_unit: 'kmh'
   });
   let res;
@@ -113,7 +113,7 @@ async function meteo(list, elevKey) {
 }
 
 const SKI_H = [9, 10, 11, 12, 13, 14, 15, 16];
-function summarise(top, bot) {
+function summarise(top, bot, mid) {
   const T = top.hourly, B = bot.hourly, idx = {};
   T.time.forEach((t, i) => { idx[t] = i; });
   const at = (h, t) => idx[t];
@@ -130,7 +130,10 @@ function summarise(top, bot) {
     const botH = hrs.filter(i => (B.wind_gusts_10m[i] ?? 0) < 70 && (B.wind_speed_10m[i] ?? 0) < 50).length;
     const gustBot = hrs.map(i => B.wind_gusts_10m[i]).filter(v => v != null);
     const gustH = hrs.map(i => T.wind_gusts_10m[i] ?? null);
-    const windH = hrs.map(i => T.wind_speed_10m[i] ?? null);   // sustained wind: what lift limits are judged on
+    const windH = hrs.map(i => T.wind_speed_10m[i] ?? null);
+    // mid-mountain gusts: what lift closures are judged on (they matched real closures best, Jasná/Stuhleck 18 Dec 2026)
+    const M = mid?.hourly, midG = M ? hrs.map(i => M.wind_gusts_10m?.[M.time.indexOf(T.time[i])] ?? null) : null;
+    const midDir = M ? hrs.map(i => M.wind_direction_10m?.[M.time.indexOf(T.time[i])] ?? null) : null;
     // cold enough to make snow (≈ below −3 °C) at the bottom in the previous 7 days
     let cold = 0; for (let i = Math.max(0, i9 - 168); i < i9; i++) if ((B.temperature_2m[i] ?? 9) <= -3) cold++;
     const tTop = pick(T.temperature_2m), tBot = pick(B.temperature_2m);
@@ -146,7 +149,7 @@ function summarise(top, bot) {
     days[D] = {
       gust: gust.length ? Math.round(Math.max(...gust)) : null,
       wind: wind.length ? Math.round(wind.reduce((a, b) => a + b, 0) / wind.length) : null,
-      date: D, liftH, botH, gustH, windH, cold, hrs: hrs.length, gustBot: gustBot.length ? Math.round(Math.max(...gustBot)) : null,
+      date: D, liftH, botH, gustH, windH, midG, midDir, cold, hrs: hrs.length, gustBot: gustBot.length ? Math.round(Math.max(...gustBot)) : null,
       tMinTop: tTop.length ? Math.round(Math.min(...tTop)) : null,
       tMaxTop: tTop.length ? Math.round(Math.max(...tTop)) : null,
       tMaxBot: tBot.length ? Math.round(Math.max(...tBot)) : null,
@@ -189,26 +192,33 @@ function noSnow(r, d) {
   return (d.depthTop ?? 0) < 5 && (d.depthBot ?? 0) < 5 && (d.cold ?? 99) < 30;
 }
 // For each lift zone: is it running now (resort report), and what share of 9–16 will the wind allow?
-// Lift wind limits are judged on the model's sustained summit wind. Model gusts on summit grid points run far
-// higher than what lifts feel (Stuhleck, 18 Dec 2026: model gusts 102–130 km/h, every lift running at ~40 km/h wind).
-// Each zone's `g` is a gust-style limit; the sustained limit is 70% of it unless the zone sets `w`.
+// Lift wind limits are judged on forecast mid-mountain gusts (fallback: steady summit wind at 70% of `g`).
+// Each zone has a default `gm`; the status job learns each lift's real limit from logged days (tools/calibrate.mjs),
+// and a learned limit — or the highest gust a lift was seen running in — replaces the default.
 const windLimit = z => z.w ?? Math.round(z.g * 0.7);
+const midLimit = (r, z, zl) => {
+  const cal = live?.cal?.resorts?.[r.id] || {};
+  const c = zl.map(l => cal[l.n]).filter(Boolean);
+  const learned = c.filter(x => x.limit != null).map(x => x.limit).sort((a, b) => a - b);
+  if (learned.length) return { lim: learned[Math.floor(learned.length / 2)], src: 'learned' };
+  const def = z.gm ?? Math.round(z.g * 1.1), seen = Math.max(0, ...c.map(x => x.okUpTo || 0));
+  return seen > def ? { lim: seen + 1, src: 'seen' } : { lim: def, src: 'default' };
+};
 function zonesOpen(r, d, L) {
-  const w = d.windH || [], upper = r.t - (r.t - r.b) * .3;
+  const useMid = Array.isArray(d.midG) && d.midG.some(v => v != null);
+  const w = useMid ? d.midG : (d.windH || []), upper = r.t - (r.t - r.b) * .3;
   // Today, with a fresh resort report, the resort knows better than the forecast: lifts it reports running stay counted
   const today = d.date === ymd(new Date()) && L && !L.closed;
+  const lifts = L?.lifts || live?.resorts?.[r.id]?.im?.lifts || [];
   return r.z.map((z, zi) => {
-    let now = null;
-    if (L?.lifts?.length) {
-      const ls = z.m ? L.lifts.filter(l => new RegExp(z.m, 'i').test(l.n))
-        : r.z.length === 1 ? L.lifts
-        : zi === 0 ? L.lifts.filter(l => (l.top ?? 0) >= upper) : L.lifts.filter(l => !((l.top ?? 0) >= upper));
-      if (ls.length) now = ls.some(l => l.st === 'open');
-    }
-    const lim = windLimit(z);
+    const zl = z.m ? lifts.filter(l => new RegExp(z.m, 'i').test(l.n))
+      : r.z.length === 1 ? lifts
+      : zi === 0 ? lifts.filter(l => (l.top ?? 0) >= upper) : lifts.filter(l => !((l.top ?? 0) >= upper));
+    const now = L?.lifts?.length && zl.length ? zl.some(l => l.st === 'open') : null;
+    const { lim, src } = useMid ? midLimit(r, z, zl) : { lim: windLimit(z), src: 'summit' };
     const shut = w.map((v, i) => v != null && v >= lim ? SKI_H[i] : null).filter(v => v != null);
-    if (today && now !== false) return { ...z, now, lim, share: 1, shut: [], overruled: shut };
-    return { ...z, now, lim, share: w.length ? 1 - shut.length / w.length : 1, shut, overruled: [] };
+    if (today && now !== false) return { ...z, now, lim, src, share: 1, shut: [], overruled: shut };
+    return { ...z, now, lim, src, share: w.length ? 1 - shut.length / w.length : 1, shut, overruled: [] };
   });
 }
 function score(r, d) {
@@ -258,14 +268,15 @@ function reasons(r, d, x) {
   }
   for (const z of x.zs) if (z.now === false && r.z.length > 1) bad.push(`${z.n} closed now (resort report)`);
   const windy = x.zs.filter(z => z.now !== false && z.share < 1);
-  const wmax = Math.round(Math.max(0, ...(d.windH || []).filter(v => v != null)));
+  const mid = Array.isArray(d.midG) && d.midG.some(v => v != null), wmax = Math.round(Math.max(0, ...((mid ? d.midG : d.windH) || []).filter(v => v != null)));
+  const wl = mid ? 'mid-mountain gusts' : 'wind';
   for (const z of windy) {
     const run = SKI_H.filter(hh => !z.shut.includes(hh));
     const when = !run.length ? 'all day' : z.shut.length <= run.length ? runs(z.shut).join(', ') : 'most of the day – possible ' + runs(run).join(', ');
-    bad.push(`${z.n}: likely stopped by wind ${when} (wind up to ${wmax} km/h, limit ~${z.lim})`);
+    bad.push(`${z.n}: likely stopped by wind ${when} (${wl} up to ${wmax} km/h, ${z.src === 'learned' ? 'learned' : 'est.'} limit ~${z.lim})`);
   }
-  if (x.zs.some(z => z.overruled.length)) bad.push(`strong wind forecast (up to ${wmax} km/h) – the resort reports its lifts running now`);
-  else if (!windy.length && d.windH) good.push(wmax <= 25 ? `calm (wind ${wmax} km/h)` : `wind ${wmax} km/h – lifts should run`);
+  if (x.zs.some(z => z.overruled.length)) bad.push(`strong wind forecast (${wl} up to ${wmax} km/h) – the resort reports its lifts running now`);
+  else if (!windy.length && (d.midG || d.windH)) good.push(wmax <= (mid ? 40 : 25) ? `calm (${wl} ${wmax} km/h)` : `${wl} ${wmax} km/h – lifts should run`);
   if (x.kmTot < 8) bad.push(`small area (${x.kmTot} km) – fine for a 1–2 h session, not a full day`);
   if (x.fresh >= 5) good.push(`~${Math.round(x.fresh)} cm fresh snow`);
   if (d.rain > 1) bad.push(`rain ${d.rain} mm`);
@@ -365,7 +376,8 @@ async function update() {
     const liveP = fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 6e5)).then(r => r.ok ? r.json() : null).catch(() => null);
     const tops = await meteo(list, 't');
     const bots = await meteo(list, 'b');
-    list.forEach((r, i) => { if (tops[i]?.hourly && bots[i]?.hourly) wx[r.id] = { t: Date.now(), days: summarise(tops[i], bots[i]) }; });
+    const mids = await meteo(list, 'mid');
+    list.forEach((r, i) => { if (tops[i]?.hourly && bots[i]?.hourly) wx[r.id] = { t: Date.now(), days: summarise(tops[i], bots[i], mids[i]) }; });
     ls.set('wx2', wx);
     const lv = await liveP; if (lv?.resorts) { live = lv; ls.set('live', live); }
     lastRun = Date.now(); ls.set('lastRun', lastRun);
